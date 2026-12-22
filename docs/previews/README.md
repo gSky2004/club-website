@@ -16,4 +16,20 @@ npx playwright test e2e/previews.spec.ts
 | Instructor dashboard | `instructor-dashboard-desktop-light.png` | `instructor-dashboard-mobile-light.png` | —                                     |
 | Admin dashboard      | `admin-dashboard-desktop-light.png`      | `admin-dashboard-mobile-light.png`      | —                                     |
 
+## Phase 2 screens
+
+`npx playwright test e2e/phase2-previews.spec.ts`
+
+| Screen             | Desktop                                | Mobile                                |
+| ------------------ | -------------------------------------- | ------------------------------------- |
+| Registration       | `register-desktop-light.png`           | `register-mobile-light.png`           |
+| Course catalogue   | `course-catalogue-desktop-light.png`   | `course-catalogue-mobile-light.png`   |
+| Course detail      | `course-detail-desktop-light.png`      | `course-detail-mobile-light.png`      |
+| Learning path      | `learning-path-desktop-light.png`      | `learning-path-mobile-light.png`      |
+| Membership pending | `membership-pending-desktop-light.png` | `membership-pending-mobile-light.png` |
+| Onboarding         | `onboarding-desktop-light.png`         | `onboarding-mobile-light.png`         |
+
+The floating control at the bottom-left of these captures is the development-only demo
+panel. It is absent from a production build.
+
 All content shown is fictional demonstration data.
