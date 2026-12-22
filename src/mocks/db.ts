@@ -1,0 +1,139 @@
+/**
+ * The single in-memory store behind every mock handler (ADR-009).
+ *
+ * One store, not per-feature fixtures: when an instructor publishes a course the student
+ * catalogue reads the same record, which is what makes the cross-feature journeys real.
+ * Mutable state is persisted so a refresh does not undo the reviewer's work.
+ *
+ * Nothing sensitive is written here. There are no passwords or tokens (BR-103).
+ */
+
+import { seedCourses, seedModules, seedPaths } from '@/mocks/data/catalogue'
+import { seedCertificates, seedEvents, seedProjects } from '@/mocks/data/community'
+import { seedUsers } from '@/mocks/data/users'
+import type {
+  CertificateRecord,
+  ClubEvent,
+  Course,
+  CourseModule,
+  LearningPath,
+  ShowcaseProject,
+} from '@/types/catalogue'
+import type { User } from '@/types/user'
+
+const STORAGE_KEY = 'dsc.mock.db'
+const STORAGE_VERSION = 2
+
+export interface MockDatabase {
+  version: number
+  users: User[]
+  courses: Course[]
+  modules: Record<string, CourseModule[]>
+  paths: LearningPath[]
+  events: ClubEvent[]
+  projects: ShowcaseProject[]
+  certificates: CertificateRecord[]
+  /** Id of the signed-in user, or null. The demo session holds no credential. */
+  currentUserId: string | null
+  /** Registrations made in this demo, keyed by event id. */
+  eventRegistrations: string[]
+  contactMessages: Array<{
+    name: string
+    email: string
+    subject: string
+    message: string
+    at: string
+  }>
+}
+
+function seed(): MockDatabase {
+  return {
+    version: STORAGE_VERSION,
+    users: structuredClone(seedUsers),
+    courses: structuredClone(seedCourses),
+    modules: structuredClone(seedModules),
+    paths: structuredClone(seedPaths),
+    events: structuredClone(seedEvents),
+    projects: structuredClone(seedProjects),
+    certificates: structuredClone(seedCertificates),
+    currentUserId: null,
+    eventRegistrations: [],
+    contactMessages: [],
+  }
+}
+
+function load(): MockDatabase {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (!stored) return seed()
+    const parsed = JSON.parse(stored) as MockDatabase
+    // A schema change invalidates the stored copy rather than half-migrating it.
+    if (parsed.version !== STORAGE_VERSION) return seed()
+    return parsed
+  } catch {
+    return seed()
+  }
+}
+
+let database: MockDatabase = load()
+
+export function db(): MockDatabase {
+  return database
+}
+
+/** Call after any mutation so the change survives a refresh. */
+export function persist(): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(database))
+  } catch {
+    // Storage unavailable or full: the demo continues in memory only.
+  }
+}
+
+/** Development-only reset, exposed in the demo panel (§11 of the brief). */
+export function resetDatabase(): void {
+  database = seed()
+  try {
+    localStorage.removeItem(STORAGE_KEY)
+  } catch {
+    // Ignored.
+  }
+}
+
+export function findUserById(id: string): User | undefined {
+  return database.users.find((user) => user.id === id)
+}
+
+export function findUserByEmail(email: string): User | undefined {
+  const needle = email.trim().toLowerCase()
+  return database.users.find((user) => user.email.toLowerCase() === needle)
+}
+
+export function currentUser(): User | null {
+  if (!database.currentUserId) return null
+  return findUserById(database.currentUserId) ?? null
+}
+
+export function setCurrentUser(id: string | null): void {
+  database.currentUserId = id
+  persist()
+}
+
+export function updateUser(id: string, changes: Partial<User>): User | undefined {
+  const index = database.users.findIndex((user) => user.id === id)
+  if (index === -1) return undefined
+  const existing = database.users[index]
+  if (!existing) return undefined
+  const updated: User = { ...existing, ...changes }
+  database.users[index] = updated
+  persist()
+  return updated
+}
+
+export function publishedCourses(): Course[] {
+  return database.courses.filter((course) => course.status === 'published')
+}
+
+export function nextId(prefix: string): string {
+  return `${prefix}-${Math.random().toString(36).slice(2, 10)}`
+}

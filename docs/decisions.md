@@ -6,6 +6,58 @@ instruction from the Technical Lead.
 
 ---
 
+## ADR-016 — Form fields that a select produces stay strings
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`yearOfStudy` is validated as `z.enum(['1','2','3','4'])` rather than `z.coerce.number()`,
+and converted to a number at the service boundary.
+
+**Why:** A coercing schema makes the form's input type differ from its output type, which
+React Hook Form's resolver cannot reconcile under `exactOptionalPropertyTypes` — the error
+is long and unhelpful. Keeping the schema's input and output identical, and converting in
+the one place that talks to the service, keeps the form types honest.
+
+**Consequence:** Any numeric field driven by a `<select>` follows the same pattern.
+
+---
+
+## ADR-015 — The demo account is resolved before route guards run
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`?demo=<account id>` is handled inside the session query function, not in the demo panel.
+
+**Why:** The panel renders inside the router, so a guard had already redirected to the
+sign-in page before the switch completed. Resolving it in the query function means the
+session is simply not ready until the demo account is loaded, and every guard waits.
+
+It also makes a demo link shareable — `/admin?demo=u-admin` opens the administration
+workspace directly — and makes the browser tests deterministic without seeding storage.
+
+**Consequence:** Development only. It is gated on `VITE_ENABLE_DEMO_SESSION`, which
+defaults to off in a production build, so the browser tests build with it switched on.
+
+---
+
+## ADR-014 — The session lives in the query cache
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`AuthProvider` reads the session through TanStack Query rather than holding it in component
+state and fetching it in an effect. Signing in writes to the same cache key.
+
+**Why:** The session is server state. Holding a second copy in component state means two
+sources of truth and a mount effect that sets state — which the linter flagged, correctly.
+Through the cache there is one copy, sign-in updates it directly without a refetch, and
+`loading` is simply the query's pending state.
+
+**Consequence:** Context remains the read interface, so components never need to know the
+session's query key. Signing out clears the cache, then seeds the key as signed out so the
+next render does not refetch.
+
+---
+
 ## ADR-013 — A scroll container holding screen-reader-only text must be positioned
 
 **Date:** 2026-12-22 · **Status:** Accepted

@@ -4,13 +4,14 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 1 — design system and interactive prototypes complete.**
-> Five screens are built and interactive on prototype data: the public home page, the student
-> dashboard, the learning workspace, the instructor dashboard and the admin dashboard.
-> Routing, authentication and the service layer arrive in Phase 2.
+> **Status: Phase 2 — foundation, services and authentication complete.**
+> The public site, sign-in, registration, onboarding, membership states and route
+> protection all run against a typed mock service layer. The learning experience itself
+> arrives in Phase 3.
 >
-> Open `/preview` in the running app for an index of the prototype screens, or see
-> [`docs/previews/`](docs/previews/) for desktop and mobile captures.
+> **Nothing here authenticates anybody.** The mock service verifies no credential and the
+> route guards shape the interface only; enforcement is a backend obligation, listed in
+> [`docs/api-contracts.md`](docs/api-contracts.md) §6.
 
 ---
 
@@ -27,6 +28,19 @@ React Hook Form + Zod · Recharts · Lucide · Motion · Vitest + Testing Librar
 oxlint + Prettier.
 
 Planned backend, not yet built: Node.js · Express · TypeScript · PostgreSQL · Drizzle ORM.
+
+## Trying it out
+
+With `npm run dev`, a development-only panel sits in the bottom-left corner. It switches
+between demonstration accounts, simulates a slow or failing connection so loading and error
+states can be seen on demand, and resets the demo data.
+
+You can also link straight to a workspace: `/app?demo=u-student-active`,
+`/teach?demo=u-instructor`, `/admin?demo=u-admin`. Other accounts cover a pending
+applicant, a rejected application, a suspended member and a member mid-onboarding.
+
+There are no passwords in this repository. Any demonstration account signs in with any
+password of valid shape — see `src/mocks/data/users.ts`.
 
 ## Getting started
 

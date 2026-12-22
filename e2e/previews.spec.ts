@@ -7,14 +7,14 @@ import { test, type Page } from '@playwright/test'
 
 const screens = [
   { name: 'home', path: '/', heading: /Learn to build software/i },
-  { name: 'student-dashboard', path: '/app', heading: /Habari/i },
+  { name: 'student-dashboard', path: '/app?demo=u-student-active', heading: /Habari/i },
   {
     name: 'learning-workspace',
-    path: '/learn/javascript-programming/lesson/i8',
+    path: '/learn/javascript-programming/lesson/i-js-8?demo=u-student-active',
     heading: /^Promises$/,
   },
-  { name: 'instructor-dashboard', path: '/teach', heading: /^Teaching$/ },
-  { name: 'admin-dashboard', path: '/admin', heading: /^Administration$/ },
+  { name: 'instructor-dashboard', path: '/teach?demo=u-instructor', heading: /^Teaching$/ },
+  { name: 'admin-dashboard', path: '/admin?demo=u-admin', heading: /^Administration$/ },
 ]
 
 async function capture(

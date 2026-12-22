@@ -25,24 +25,25 @@ Status: `todo` · `in-progress` · `done` · `deferred`.
 
 ## Phase 2 — Foundation and authentication
 
-| Id    | Item                                                                                                             | Priority | Requirements    | Status |
-| ----- | ---------------------------------------------------------------------------------------------------------------- | -------- | --------------- | ------ |
-| B-215 | Remaining primitives the forms need: Select, Checkbox, Radio, Switch, Textarea, Toast, Pagination, ConfirmDialog | P0       | NFR-007         | todo   |
-| B-216 | Replace direct prototype-data imports with the service layer; remove src/mocks/preview and the /preview index    | P0       | NFR-010         | todo   |
-| B-201 | Route tree, lazy modules, layouts                                                                                | P0       | IA §2           | todo   |
-| B-202 | Providers: Query, Theme, Auth, Toast                                                                             | P0       | —               | todo   |
-| B-203 | API client, error normalisation, service modules                                                                 | P0       | NFR-010         | todo   |
-| B-204 | Mock store, handlers, latency and failure simulation, demo reset                                                 | P0       | §11             | todo   |
-| B-205 | Domain models and Zod schemas                                                                                    | P0       | §11             | todo   |
-| B-206 | Registration with validation                                                                                     | P0       | FR-101, FR-102  | todo   |
-| B-207 | Login, logout, session resolution                                                                                | P0       | FR-103, FR-109  | todo   |
-| B-208 | Email verification, forgot and reset password                                                                    | P1       | FR-104, FR-105  | todo   |
-| B-209 | Membership status pages                                                                                          | P0       | FR-106          | todo   |
-| B-210 | Onboarding wizard, resumable                                                                                     | P0       | FR-107          | todo   |
-| B-211 | Route guards and `/unauthorised`                                                                                 | P0       | FR-111, FR-112  | todo   |
-| B-212 | Role-aware navigation and workspace switcher                                                                     | P0       | FR-110, FR-113  | todo   |
-| B-213 | Demo session and role switcher (development only)                                                                | P0       | FR-108          | todo   |
-| B-214 | Public pages: home, about, paths, catalogue, course detail, projects, events, verify, contact, 404               | P0       | FR-001 – FR-010 | todo   |
+| Id    | Item                                                                                                                                                            | Priority | Requirements    | Status  |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | --------------- | ------- |
+| B-215 | Remaining primitives the forms need: Select, Checkbox, Radio, Switch, Textarea, Toast, Pagination, ConfirmDialog                                                | P0       | NFR-007         | done    |
+| B-217 | Student dashboard, learning workspace, instructor and admin dashboards still read src/mocks/preview; move them onto the service layer as each phase builds them | P0       | NFR-010         | todo    |
+| B-216 | Replace direct prototype-data imports with the service layer; remove src/mocks/preview and the /preview index                                                   | P0       | NFR-010         | partial |
+| B-201 | Route tree, lazy modules, layouts                                                                                                                               | P0       | IA §2           | done    |
+| B-202 | Providers: Query, Theme, Auth, Toast                                                                                                                            | P0       | —               | done    |
+| B-203 | API client, error normalisation, service modules                                                                                                                | P0       | NFR-010         | done    |
+| B-204 | Mock store, handlers, latency and failure simulation, demo reset                                                                                                | P0       | §11             | done    |
+| B-205 | Domain models and Zod schemas                                                                                                                                   | P0       | §11             | done    |
+| B-206 | Registration with validation                                                                                                                                    | P0       | FR-101, FR-102  | done    |
+| B-207 | Login, logout, session resolution                                                                                                                               | P0       | FR-103, FR-109  | done    |
+| B-208 | Email verification, forgot and reset password                                                                                                                   | P1       | FR-104, FR-105  | done    |
+| B-209 | Membership status pages                                                                                                                                         | P0       | FR-106          | done    |
+| B-210 | Onboarding wizard, resumable                                                                                                                                    | P0       | FR-107          | done    |
+| B-211 | Route guards and `/unauthorised`                                                                                                                                | P0       | FR-111, FR-112  | done    |
+| B-212 | Role-aware navigation and workspace switcher                                                                                                                    | P0       | FR-110, FR-113  | done    |
+| B-213 | Demo session and role switcher (development only)                                                                                                               | P0       | FR-108          | done    |
+| B-214 | Public pages: home, about, paths, catalogue, course detail, projects, events, verify, contact, 404                                                              | P0       | FR-001 – FR-010 | done    |
 
 ## Phase 3 — Student learning experience
 

@@ -1,23 +1,103 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 
 import { AppLayout } from '@/app/layouts/app-layout'
 import { PublicLayout } from '@/app/layouts/public-layout'
-import { adminNav, instructorNav, studentNav } from '@/app/router/navigation'
-import { NotBuiltYetPage, NotFoundPage } from '@/features/public-site/pages/placeholder-pages'
+import {
+  adminNav,
+  instructorNav,
+  studentNav,
+  type NavSection,
+  type Workspace,
+} from '@/app/router/navigation'
 import { RouteFallback } from '@/components/feedback/route-fallback'
-import { administrator, instructor, student } from '@/mocks/preview'
+import type { Crumb } from '@/components/navigation/top-bar'
+import {
+  RedirectIfAuthenticated,
+  RequireActive,
+  RequireAuth,
+  RequireOnboarded,
+  RequirePermission,
+} from '@/features/auth/components/guards'
+import { useAuth } from '@/features/auth/auth-context'
+import { roleLabel, type Role } from '@/types/user'
 
 /*
- * Route-level code splitting (ADR-004): a student never downloads the instructor or
- * administration bundles, and Recharts loads only with the screens that chart data.
+ * Route-level code splitting (ADR-004, ADR-012): a student never downloads the instructor
+ * or administration bundles, and Recharts loads only with the screens that chart data.
  */
 const HomePage = lazy(async () => ({
   default: (await import('@/features/public-site/pages/home-page')).HomePage,
 }))
+const AboutPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/about-page')).AboutPage,
+}))
+const CourseCataloguePage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/courses-page')).CourseCataloguePage,
+}))
+const CourseDetailPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/courses-page')).CourseDetailPage,
+}))
+const LearningPathsPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/paths-page')).LearningPathsPage,
+}))
+const LearningPathDetailPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/paths-page')).LearningPathDetailPage,
+}))
+const EventsPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/community-pages')).EventsPage,
+}))
+const ProjectsPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/community-pages')).ProjectsPage,
+}))
+const VerifyCertificatePage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/community-pages')).VerifyCertificatePage,
+}))
+const ContactPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/community-pages')).ContactPage,
+}))
 const PrototypeIndex = lazy(async () => ({
   default: (await import('@/features/public-site/pages/prototype-index')).PrototypeIndex,
 }))
+const NotFoundPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/placeholder-pages')).NotFoundPage,
+}))
+const NotBuiltYetPage = lazy(async () => ({
+  default: (await import('@/features/public-site/pages/placeholder-pages')).NotBuiltYetPage,
+}))
+
+const LoginPage = lazy(async () => ({
+  default: (await import('@/features/auth/pages/login-page')).LoginPage,
+}))
+const RegisterPage = lazy(async () => ({
+  default: (await import('@/features/auth/pages/register-page')).RegisterPage,
+}))
+const ForgotPasswordPage = lazy(async () => ({
+  default: (await import('@/features/auth/pages/account-recovery-pages')).ForgotPasswordPage,
+}))
+const ResetPasswordPage = lazy(async () => ({
+  default: (await import('@/features/auth/pages/account-recovery-pages')).ResetPasswordPage,
+}))
+const VerifyEmailPage = lazy(async () => ({
+  default: (await import('@/features/auth/pages/account-recovery-pages')).VerifyEmailPage,
+}))
+
+const MembershipPendingPage = lazy(async () => ({
+  default: (await import('@/features/membership/pages/membership-pages')).MembershipPendingPage,
+}))
+const MembershipRejectedPage = lazy(async () => ({
+  default: (await import('@/features/membership/pages/membership-pages')).MembershipRejectedPage,
+}))
+const MembershipSuspendedPage = lazy(async () => ({
+  default: (await import('@/features/membership/pages/membership-pages')).MembershipSuspendedPage,
+}))
+const UnauthorisedPage = lazy(async () => ({
+  default: (await import('@/features/membership/pages/membership-pages')).UnauthorisedPage,
+}))
+const OnboardingPage = lazy(async () => ({
+  default: (await import('@/features/onboarding/pages/onboarding-page')).OnboardingPage,
+}))
+
 const StudentDashboard = lazy(async () => ({
   default: (await import('@/features/dashboard/pages/student-dashboard')).StudentDashboard,
 }))
@@ -31,71 +111,305 @@ const LessonWorkspace = lazy(async () => ({
   default: (await import('@/features/lessons/pages/lesson-workspace')).LessonWorkspace,
 }))
 
-/**
- * Phase 1 route tree: the five prototype screens plus honest placeholders for routes the
- * information architecture defines but later phases build.
- *
- * Route guards, lazy route modules and the real workspace switching arrive in Phase 2
- * (docs/information-architecture.md §2).
- */
+function Loading({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<RouteFallback />}>{children}</Suspense>
+}
+
+function Public({ children }: { children: ReactNode }) {
+  return (
+    <PublicLayout>
+      <Loading>{children}</Loading>
+    </PublicLayout>
+  )
+}
+
+/** The workspace shell, with the signed-in member's own identity and roles. */
+function Workspace_({
+  sections,
+  workspace,
+  crumbs,
+  unreadCount,
+  showMobileNav,
+  children,
+}: {
+  sections: NavSection[]
+  workspace: Workspace
+  crumbs: Crumb[]
+  unreadCount?: number
+  showMobileNav?: boolean
+  children: ReactNode
+}) {
+  const { user, roles } = useAuth()
+
+  // The label shows the role that fits the workspace they are in, not the first role held.
+  const roleForWorkspace: Role =
+    workspace === 'admin'
+      ? roles.includes('superadmin')
+        ? 'superadmin'
+        : 'admin'
+      : workspace === 'instructor'
+        ? 'instructor'
+        : 'student'
+
+  return (
+    <AppLayout
+      sections={sections}
+      workspace={workspace}
+      user={{
+        fullName: user?.fullName ?? 'Member',
+        role: roleLabel[roleForWorkspace],
+      }}
+      crumbs={crumbs}
+      {...(unreadCount === undefined ? {} : { unreadCount })}
+      {...(showMobileNav === undefined ? {} : { showMobileNav })}
+    >
+      <Loading>{children}</Loading>
+    </AppLayout>
+  )
+}
+
+/** Signed in, approved and onboarded — the gate every workspace route passes through. */
+function Member({ children }: { children: ReactNode }) {
+  return (
+    <RequireAuth>
+      <RequireActive>
+        <RequireOnboarded>{children}</RequireOnboarded>
+      </RequireActive>
+    </RequireAuth>
+  )
+}
+
 export function AppRoutes() {
   return (
     <Routes>
+      {/* Public site */}
       <Route
         path="/"
         element={
-          <PublicLayout>
-            <Suspense fallback={<RouteFallback />}>
-              <HomePage />
-            </Suspense>
-          </PublicLayout>
+          <Public>
+            <HomePage />
+          </Public>
         }
       />
-
+      <Route
+        path="/about"
+        element={
+          <Public>
+            <AboutPage />
+          </Public>
+        }
+      />
+      <Route
+        path="/paths"
+        element={
+          <Public>
+            <LearningPathsPage />
+          </Public>
+        }
+      />
+      <Route
+        path="/paths/:slug"
+        element={
+          <Public>
+            <LearningPathDetailPage />
+          </Public>
+        }
+      />
+      <Route
+        path="/courses"
+        element={
+          <Public>
+            <CourseCataloguePage />
+          </Public>
+        }
+      />
+      <Route
+        path="/courses/:slug"
+        element={
+          <Public>
+            <CourseDetailPage />
+          </Public>
+        }
+      />
+      <Route
+        path="/projects"
+        element={
+          <Public>
+            <ProjectsPage />
+          </Public>
+        }
+      />
+      <Route
+        path="/events"
+        element={
+          <Public>
+            <EventsPage />
+          </Public>
+        }
+      />
+      <Route
+        path="/verify"
+        element={
+          <Public>
+            <VerifyCertificatePage />
+          </Public>
+        }
+      />
+      <Route
+        path="/contact"
+        element={
+          <Public>
+            <ContactPage />
+          </Public>
+        }
+      />
       <Route
         path="/preview"
         element={
-          <PublicLayout>
-            <Suspense fallback={<RouteFallback />}>
-              <PrototypeIndex />
-            </Suspense>
-          </PublicLayout>
+          <Public>
+            <PrototypeIndex />
+          </Public>
         }
       />
+
+      {/* Authentication */}
+      <Route
+        path="/login"
+        element={
+          <RedirectIfAuthenticated>
+            <Loading>
+              <LoginPage />
+            </Loading>
+          </RedirectIfAuthenticated>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <RedirectIfAuthenticated>
+            <Loading>
+              <RegisterPage />
+            </Loading>
+          </RedirectIfAuthenticated>
+        }
+      />
+      <Route
+        path="/forgot-password"
+        element={
+          <Loading>
+            <ForgotPasswordPage />
+          </Loading>
+        }
+      />
+      <Route
+        path="/reset-password"
+        element={
+          <Loading>
+            <ResetPasswordPage />
+          </Loading>
+        }
+      />
+      <Route
+        path="/verify-email"
+        element={
+          <RequireAuth>
+            <Loading>
+              <VerifyEmailPage />
+            </Loading>
+          </RequireAuth>
+        }
+      />
+
+      {/* Membership status (FR-106) */}
+      <Route
+        path="/membership/pending"
+        element={
+          <RequireAuth>
+            <Loading>
+              <MembershipPendingPage />
+            </Loading>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/membership/rejected"
+        element={
+          <RequireAuth>
+            <Loading>
+              <MembershipRejectedPage />
+            </Loading>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/membership/suspended"
+        element={
+          <RequireAuth>
+            <Loading>
+              <MembershipSuspendedPage />
+            </Loading>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/unauthorised"
+        element={
+          <RequireAuth>
+            <Loading>
+              <UnauthorisedPage />
+            </Loading>
+          </RequireAuth>
+        }
+      />
+
+      {/* Onboarding (FR-107) */}
+      <Route
+        path="/onboarding/:step"
+        element={
+          <RequireAuth>
+            <RequireActive>
+              <Loading>
+                <OnboardingPage />
+              </Loading>
+            </RequireActive>
+          </RequireAuth>
+        }
+      />
+      <Route path="/onboarding" element={<Navigate to="/onboarding/profile" replace />} />
 
       {/* Student workspace */}
       <Route
         path="/app"
         element={
-          <AppLayout
-            sections={studentNav}
-            workspace="student"
-            user={{ fullName: student.fullName, role: 'Student' }}
-            crumbs={[{ label: 'Dashboard' }]}
-            unreadCount={3}
-          >
-            <Suspense fallback={<RouteFallback />}>
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard' }]}
+              unreadCount={3}
+            >
               <StudentDashboard />
-            </Suspense>
-          </AppLayout>
+            </Workspace_>
+          </Member>
         }
       />
       <Route
         path="/app/*"
         element={
-          <AppLayout
-            sections={studentNav}
-            workspace="student"
-            user={{ fullName: student.fullName, role: 'Student' }}
-            crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Not built yet' }]}
-          >
-            <NotBuiltYetPage
-              title="This student screen is not built yet"
-              phase="Phase 3 or 4"
-              backTo="/app"
-              backLabel="Back to dashboard"
-            />
-          </AppLayout>
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Not built yet' }]}
+            >
+              <NotBuiltYetPage
+                title="This student screen is not built yet"
+                phase="Phase 3 or 4"
+                backTo="/app"
+                backLabel="Back to dashboard"
+              />
+            </Workspace_>
+          </Member>
         }
       />
 
@@ -103,37 +417,41 @@ export function AppRoutes() {
       <Route
         path="/teach"
         element={
-          <AppLayout
-            sections={instructorNav}
-            workspace="instructor"
-            user={{ fullName: instructor.fullName, role: 'Instructor' }}
-            crumbs={[{ label: 'Teaching' }]}
-            unreadCount={14}
-            showMobileNav={false}
-          >
-            <Suspense fallback={<RouteFallback />}>
-              <InstructorDashboard />
-            </Suspense>
-          </AppLayout>
+          <Member>
+            <RequirePermission permission="submission.review">
+              <Workspace_
+                sections={instructorNav}
+                workspace="instructor"
+                crumbs={[{ label: 'Teaching' }]}
+                unreadCount={14}
+                showMobileNav={false}
+              >
+                <InstructorDashboard />
+              </Workspace_>
+            </RequirePermission>
+          </Member>
         }
       />
       <Route
         path="/teach/*"
         element={
-          <AppLayout
-            sections={instructorNav}
-            workspace="instructor"
-            user={{ fullName: instructor.fullName, role: 'Instructor' }}
-            crumbs={[{ label: 'Teaching', to: '/teach' }, { label: 'Not built yet' }]}
-            showMobileNav={false}
-          >
-            <NotBuiltYetPage
-              title="This instructor screen is not built yet"
-              phase="Phase 5"
-              backTo="/teach"
-              backLabel="Back to teaching"
-            />
-          </AppLayout>
+          <Member>
+            <RequirePermission permission="submission.review">
+              <Workspace_
+                sections={instructorNav}
+                workspace="instructor"
+                crumbs={[{ label: 'Teaching', to: '/teach' }, { label: 'Not built yet' }]}
+                showMobileNav={false}
+              >
+                <NotBuiltYetPage
+                  title="This instructor screen is not built yet"
+                  phase="Phase 5"
+                  backTo="/teach"
+                  backLabel="Back to teaching"
+                />
+              </Workspace_>
+            </RequirePermission>
+          </Member>
         }
       />
 
@@ -141,37 +459,41 @@ export function AppRoutes() {
       <Route
         path="/admin"
         element={
-          <AppLayout
-            sections={adminNav}
-            workspace="admin"
-            user={{ fullName: administrator.fullName, role: 'Administrator' }}
-            crumbs={[{ label: 'Administration' }]}
-            unreadCount={9}
-            showMobileNav={false}
-          >
-            <Suspense fallback={<RouteFallback />}>
-              <AdminDashboard />
-            </Suspense>
-          </AppLayout>
+          <Member>
+            <RequirePermission permission="membership.approve">
+              <Workspace_
+                sections={adminNav}
+                workspace="admin"
+                crumbs={[{ label: 'Administration' }]}
+                unreadCount={9}
+                showMobileNav={false}
+              >
+                <AdminDashboard />
+              </Workspace_>
+            </RequirePermission>
+          </Member>
         }
       />
       <Route
         path="/admin/*"
         element={
-          <AppLayout
-            sections={adminNav}
-            workspace="admin"
-            user={{ fullName: administrator.fullName, role: 'Administrator' }}
-            crumbs={[{ label: 'Administration', to: '/admin' }, { label: 'Not built yet' }]}
-            showMobileNav={false}
-          >
-            <NotBuiltYetPage
-              title="This administration screen is not built yet"
-              phase="Phase 6"
-              backTo="/admin"
-              backLabel="Back to administration"
-            />
-          </AppLayout>
+          <Member>
+            <RequirePermission permission="membership.approve">
+              <Workspace_
+                sections={adminNav}
+                workspace="admin"
+                crumbs={[{ label: 'Administration', to: '/admin' }, { label: 'Not built yet' }]}
+                showMobileNav={false}
+              >
+                <NotBuiltYetPage
+                  title="This administration screen is not built yet"
+                  phase="Phase 6"
+                  backTo="/admin"
+                  backLabel="Back to administration"
+                />
+              </Workspace_>
+            </RequirePermission>
+          </Member>
         }
       />
 
@@ -179,45 +501,30 @@ export function AppRoutes() {
       <Route
         path="/learn/:courseSlug/:itemType/:itemId"
         element={
-          <Suspense
-            fallback={
-              <div className="p-8">
-                <RouteFallback />
-              </div>
-            }
-          >
-            <LessonWorkspace />
-          </Suspense>
+          <Member>
+            <Suspense
+              fallback={
+                <div className="p-8">
+                  <RouteFallback />
+                </div>
+              }
+            >
+              <LessonWorkspace />
+            </Suspense>
+          </Member>
         }
       />
       <Route
         path="/learn"
-        element={<Navigate to="/learn/javascript-programming/lesson/i8" replace />}
-      />
-
-      {/* Public routes the catalogue links to, pending Phase 2 */}
-      <Route
-        path="/:page"
-        element={
-          <PublicLayout>
-            <div className="mx-auto w-full max-w-[var(--width-app)] px-4 sm:px-6 lg:px-8">
-              <NotBuiltYetPage
-                title="This public page is not built yet"
-                phase="Phase 2"
-                backTo="/"
-                backLabel="Back to home"
-              />
-            </div>
-          </PublicLayout>
-        }
+        element={<Navigate to="/learn/javascript-programming/lesson/i-js-8" replace />}
       />
 
       <Route
         path="*"
         element={
-          <PublicLayout>
+          <Public>
             <NotFoundPage />
-          </PublicLayout>
+          </Public>
         }
       />
     </Routes>

@@ -7,14 +7,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 const screens = [
   { name: 'home', path: '/', heading: /Learn to build software/i },
-  { name: 'student-dashboard', path: '/app', heading: /Habari/i },
+  { name: 'student-dashboard', path: '/app?demo=u-student-active', heading: /Habari/i },
   {
     name: 'learning-workspace',
-    path: '/learn/javascript-programming/lesson/i8',
+    path: '/learn/javascript-programming/lesson/i-js-8?demo=u-student-active',
     heading: /^Promises$/,
   },
-  { name: 'instructor-dashboard', path: '/teach', heading: /^Teaching$/ },
-  { name: 'admin-dashboard', path: '/admin', heading: /^Administration$/ },
+  { name: 'instructor-dashboard', path: '/teach?demo=u-instructor', heading: /^Teaching$/ },
+  { name: 'admin-dashboard', path: '/admin?demo=u-admin', heading: /^Administration$/ },
 ]
 
 const widths = [360, 390, 768, 1024, 1366, 1440]
@@ -59,7 +59,13 @@ for (const screen of screens) {
 
 test('skip link moves focus to the main content', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/app')
+  await page.goto('/app?demo=u-student-active')
+  // Wait for the dashboard itself: pressing Tab mid-render would land on whatever
+  // happened to be mounted first.
+  await page
+    .getByRole('heading', { name: /Habari/i })
+    .first()
+    .waitFor()
   await page.keyboard.press('Tab')
   const focused = page.locator(':focus')
   await expect(focused).toHaveText(/Skip to content/i)
@@ -67,7 +73,7 @@ test('skip link moves focus to the main content', async ({ page }) => {
 
 test('mobile navigation drawer opens and closes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/app')
+  await page.goto('/app?demo=u-student-active')
   await page.getByRole('button', { name: 'Open navigation' }).click()
   await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible()
   await page.getByRole('button', { name: 'Close' }).click()
@@ -77,7 +83,7 @@ test('mobile navigation drawer opens and closes', async ({ page }) => {
 test('theme toggle switches the document theme', async ({ page }) => {
   await setTheme(page, 'light')
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/app')
+  await page.goto('/app?demo=u-student-active')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
   await page.getByRole('button', { name: 'Switch to dark theme' }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -85,7 +91,7 @@ test('theme toggle switches the document theme', async ({ page }) => {
 
 test('bulk approval asks for confirmation before acting', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/admin')
+  await page.goto('/admin?demo=u-admin')
   await page.getByLabel('Select all requests').check()
   await page.getByRole('button', { name: 'Approve selected' }).click()
   await expect(page.getByRole('dialog')).toContainText('Approve 4 membership requests?')

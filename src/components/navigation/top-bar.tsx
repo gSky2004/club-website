@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { Bell, ChevronRight, Menu, Search } from 'lucide-react'
+import { Bell, ChevronRight, LogOut, Menu, Search } from 'lucide-react'
 
 import type { NavSection, Workspace } from '@/app/router/navigation'
 import { workspaces } from '@/app/router/navigation'
@@ -9,6 +9,7 @@ import { Wordmark } from '@/components/navigation/wordmark'
 import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { useAuth } from '@/features/auth/auth-context'
 import { cn } from '@/lib/cn'
 
 export interface Crumb {
@@ -51,7 +52,19 @@ function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
  * In Phase 1 it reflects the demonstration roles; Phase 2 drives it from the session.
  */
 function WorkspaceSwitcher({ current }: { current: Workspace }) {
-  const entries = Object.entries(workspaces) as Array<[Workspace, (typeof workspaces)[Workspace]]>
+  const { hasRole } = useAuth()
+
+  const available = (
+    Object.entries(workspaces) as Array<[Workspace, (typeof workspaces)[Workspace]]>
+  ).filter(
+    ([key]) =>
+      key === 'student' ||
+      (key === 'instructor' && hasRole('instructor')) ||
+      (key === 'admin' && (hasRole('admin') || hasRole('superadmin'))),
+  )
+
+  // One workspace is no choice, so no switcher.
+  if (available.length < 2) return null
 
   return (
     <div
@@ -59,7 +72,7 @@ function WorkspaceSwitcher({ current }: { current: Workspace }) {
       aria-label="Switch workspace"
       className="border-line bg-sunken hidden items-center gap-0.5 rounded-md border p-0.5 sm:flex"
     >
-      {entries.map(([key, workspace]) => (
+      {available.map(([key, workspace]) => (
         <Button
           key={key}
           asChild
@@ -95,6 +108,7 @@ export function TopBar({
   unreadCount?: number
 }) {
   const location = useLocation()
+  const { signOut } = useAuth()
 
   return (
     <header className="border-line bg-surface/95 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-sm">
@@ -141,17 +155,23 @@ export function TopBar({
 
         <ThemeToggle />
 
-        <button
-          type="button"
-          className="hover:bg-sunken ml-1 flex items-center gap-2 rounded-md px-1 py-1 text-left transition-colors"
-          aria-label={`Account menu for ${user.fullName}`}
-        >
+        <span className="ml-1 flex items-center gap-2 rounded-md px-1 py-1">
           <Avatar name={user.fullName} size="sm" />
           <span className="hidden flex-col leading-tight xl:flex">
             <span className="text-caption text-ink font-semibold">{user.fullName}</span>
             <span className="text-subtle text-[0.6875rem]">{user.role}</span>
           </span>
-        </button>
+        </span>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => void signOut()}
+          aria-label="Sign out"
+          title="Sign out"
+        >
+          <LogOut aria-hidden="true" />
+        </Button>
       </div>
     </header>
   )
