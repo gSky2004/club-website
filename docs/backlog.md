@@ -9,38 +9,40 @@ Status: `todo` · `in-progress` · `done` · `deferred`.
 
 ## Phase 1 — Visual design and interactive prototype
 
-| Id    | Item                                                                                                                                                                       | Priority | Requirements     | Status |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------- | ------ |
-| B-101 | Token implementation: colour, typography, spacing, radius, elevation, light and dark                                                                                       | P0       | NFR-007, NFR-009 | todo   |
-| B-102 | Self-hosted font subsets (Inter, Plus Jakarta Sans, JetBrains Mono)                                                                                                        | P0       | NFR-005          | todo   |
-| B-103 | Core primitives: Button, Input, Select, Checkbox, Radio, Switch, Textarea, Badge, Card, Tabs, Dialog, Sheet, Tooltip, Toast, Table, Pagination, Progress, Avatar, Skeleton | P0       | NFR-007, FR 8.6  | todo   |
-| B-104 | Feedback components: EmptyState, ErrorState, ConfirmDialog, LoadingState                                                                                                   | P0       | NFR-014          | todo   |
-| B-105 | Navigation shell: Sidebar, TopBar, Breadcrumbs, MobileNav, ThemeSwitcher                                                                                                   | P0       | FR-110           | todo   |
-| B-106 | Prototype: public home page                                                                                                                                                | P0       | FR-001           | todo   |
-| B-107 | Prototype: student dashboard                                                                                                                                               | P0       | FR-2xx           | todo   |
-| B-108 | Prototype: learning workspace                                                                                                                                              | P0       | FR-407, FR-413   | todo   |
-| B-109 | Prototype: instructor dashboard                                                                                                                                            | P0       | FR-1001          | todo   |
-| B-110 | Prototype: admin dashboard                                                                                                                                                 | P0       | FR-1101          | todo   |
-| B-111 | Desktop and mobile previews of each prototype screen                                                                                                                       | P0       | NFR-001          | todo   |
+| Id    | Item                                                                                                                    | Priority | Requirements     | Status |
+| ----- | ----------------------------------------------------------------------------------------------------------------------- | -------- | ---------------- | ------ |
+| B-101 | Token implementation: colour, typography, spacing, radius, elevation, light and dark                                    | P0       | NFR-007, NFR-009 | done   |
+| B-102 | Self-hosted font subsets (Inter, Plus Jakarta Sans, JetBrains Mono)                                                     | P0       | NFR-005          | done   |
+| B-103 | Core primitives: Button, Badge, Card, Input, Progress, Avatar, Skeleton, Separator, Tabs, Table, Dialog, Sheet, Tooltip | P0       | NFR-007, FR 8.6  | done   |
+| B-104 | Feedback components: EmptyState, ErrorState, RouteFallback                                                              | P0       | NFR-014          | done   |
+| B-105 | Navigation shell: Sidebar, TopBar, Breadcrumbs, MobileNav, ThemeSwitcher                                                | P0       | FR-110           | done   |
+| B-106 | Prototype: public home page                                                                                             | P0       | FR-001           | done   |
+| B-107 | Prototype: student dashboard                                                                                            | P0       | FR-2xx           | done   |
+| B-108 | Prototype: learning workspace                                                                                           | P0       | FR-407, FR-413   | done   |
+| B-109 | Prototype: instructor dashboard                                                                                         | P0       | FR-1001          | done   |
+| B-110 | Prototype: admin dashboard                                                                                              | P0       | FR-1101          | done   |
+| B-111 | Desktop and mobile previews of each prototype screen                                                                    | P0       | NFR-001          | done   |
 
 ## Phase 2 — Foundation and authentication
 
-| Id    | Item                                                                                               | Priority | Requirements    | Status |
-| ----- | -------------------------------------------------------------------------------------------------- | -------- | --------------- | ------ |
-| B-201 | Route tree, lazy modules, layouts                                                                  | P0       | IA §2           | todo   |
-| B-202 | Providers: Query, Theme, Auth, Toast                                                               | P0       | —               | todo   |
-| B-203 | API client, error normalisation, service modules                                                   | P0       | NFR-010         | todo   |
-| B-204 | Mock store, handlers, latency and failure simulation, demo reset                                   | P0       | §11             | todo   |
-| B-205 | Domain models and Zod schemas                                                                      | P0       | §11             | todo   |
-| B-206 | Registration with validation                                                                       | P0       | FR-101, FR-102  | todo   |
-| B-207 | Login, logout, session resolution                                                                  | P0       | FR-103, FR-109  | todo   |
-| B-208 | Email verification, forgot and reset password                                                      | P1       | FR-104, FR-105  | todo   |
-| B-209 | Membership status pages                                                                            | P0       | FR-106          | todo   |
-| B-210 | Onboarding wizard, resumable                                                                       | P0       | FR-107          | todo   |
-| B-211 | Route guards and `/unauthorised`                                                                   | P0       | FR-111, FR-112  | todo   |
-| B-212 | Role-aware navigation and workspace switcher                                                       | P0       | FR-110, FR-113  | todo   |
-| B-213 | Demo session and role switcher (development only)                                                  | P0       | FR-108          | todo   |
-| B-214 | Public pages: home, about, paths, catalogue, course detail, projects, events, verify, contact, 404 | P0       | FR-001 – FR-010 | todo   |
+| Id    | Item                                                                                                             | Priority | Requirements    | Status |
+| ----- | ---------------------------------------------------------------------------------------------------------------- | -------- | --------------- | ------ |
+| B-215 | Remaining primitives the forms need: Select, Checkbox, Radio, Switch, Textarea, Toast, Pagination, ConfirmDialog | P0       | NFR-007         | todo   |
+| B-216 | Replace direct prototype-data imports with the service layer; remove src/mocks/preview and the /preview index    | P0       | NFR-010         | todo   |
+| B-201 | Route tree, lazy modules, layouts                                                                                | P0       | IA §2           | todo   |
+| B-202 | Providers: Query, Theme, Auth, Toast                                                                             | P0       | —               | todo   |
+| B-203 | API client, error normalisation, service modules                                                                 | P0       | NFR-010         | todo   |
+| B-204 | Mock store, handlers, latency and failure simulation, demo reset                                                 | P0       | §11             | todo   |
+| B-205 | Domain models and Zod schemas                                                                                    | P0       | §11             | todo   |
+| B-206 | Registration with validation                                                                                     | P0       | FR-101, FR-102  | todo   |
+| B-207 | Login, logout, session resolution                                                                                | P0       | FR-103, FR-109  | todo   |
+| B-208 | Email verification, forgot and reset password                                                                    | P1       | FR-104, FR-105  | todo   |
+| B-209 | Membership status pages                                                                                          | P0       | FR-106          | todo   |
+| B-210 | Onboarding wizard, resumable                                                                                     | P0       | FR-107          | todo   |
+| B-211 | Route guards and `/unauthorised`                                                                                 | P0       | FR-111, FR-112  | todo   |
+| B-212 | Role-aware navigation and workspace switcher                                                                     | P0       | FR-110, FR-113  | todo   |
+| B-213 | Demo session and role switcher (development only)                                                                | P0       | FR-108          | todo   |
+| B-214 | Public pages: home, about, paths, catalogue, course detail, projects, events, verify, contact, 404               | P0       | FR-001 – FR-010 | todo   |
 
 ## Phase 3 — Student learning experience
 

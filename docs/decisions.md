@@ -6,6 +6,58 @@ instruction from the Technical Lead.
 
 ---
 
+## ADR-013 — A scroll container holding screen-reader-only text must be positioned
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+The horizontal scroll container in `Table` carries `relative`.
+
+**Why:** Not cosmetic. `sr-only` is `position: absolute`, so without a positioned ancestor its
+containing block is the viewport. Screen-reader-only labels inside wide table cells then sat
+outside the scroll container and stretched the document: `/teach` and `/admin` overflowed
+horizontally at 768px and 1024px while every visible element measured correctly. Recorded so it
+is not rediscovered.
+
+**Consequence:** Any new horizontally scrollable region containing visually hidden text needs the
+same treatment.
+
+---
+
+## ADR-012 — Code splitting at the route, and again at the chart
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Route modules load lazily, and the Recharts-backed panels inside the dashboards load lazily again
+within their pages.
+
+**Why:** Recharts is 105 kB gzipped — on its own, more than two thirds of a reasonable budget.
+With route splitting alone the student dashboard route reached roughly 253 kB gzipped, over the
+250 kB limit in NFR-005. Splitting the chart out as well brings that route's critical path to
+about 140 kB and lets the shell paint while the chart arrives, which matters on the devices and
+connections the brief describes.
+
+**Consequence:** Chart panels render a skeleton first. Measured chunk sizes are in
+`docs/progress.md`.
+
+---
+
+## ADR-011 — Radix primitives under the shadcn/ui pattern, not the shadcn CLI
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Primitives are written by hand in `src/components/ui`, composing the unified `radix-ui` package
+for behaviour, with variants in `class-variance-authority`.
+
+**Why:** The brief asks for shadcn/ui "where appropriate". Its real value is the pattern — owned
+source, composable primitives, no black box — and that is what was adopted. The CLI assumes a
+Tailwind v3 config shape and its own token names, which would fight the semantic tokens in
+ADR-002. Building dialogs, sheets, tooltips and tabs on Radix keeps focus trapping, escape
+handling and focus restoration correct without hand-rolling them.
+
+**Consequence:** Each primitive is added when a feature needs it, rather than generated in bulk.
+
+---
+
 ## ADR-010 — Progress is computed, never stored as a percentage
 
 **Date:** 2026-12-22 · **Status:** Accepted

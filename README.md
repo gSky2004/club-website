@@ -4,9 +4,13 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 0 — discovery and requirements complete.**
-> The toolchain is configured and verified. No product interface has been built yet.
-> The interface is designed and implemented from Phase 1 onward, after review.
+> **Status: Phase 1 — design system and interactive prototypes complete.**
+> Five screens are built and interactive on prototype data: the public home page, the student
+> dashboard, the learning workspace, the instructor dashboard and the admin dashboard.
+> Routing, authentication and the service layer arrive in Phase 2.
+>
+> Open `/preview` in the running app for an index of the prototype screens, or see
+> [`docs/previews/`](docs/previews/) for desktop and mobile captures.
 
 ---
 

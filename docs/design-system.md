@@ -1,7 +1,11 @@
 # Design System — Direction
 
-**Status:** Phase 0 direction. Tokens are proposed and contrast-validated; the visual language
-is ratified in Phase 1. No components are implemented yet.
+**Status:** Implemented in Phase 1. Tokens live in `src/styles/tokens.css` and are exposed to
+Tailwind in `src/index.css`; contrast is enforced by `src/lib/contrast.test.ts`.
+
+Utility names follow the token names: `bg-canvas`, `bg-surface`, `bg-sunken`, `text-ink`,
+`text-muted`, `text-subtle`, `border-line`, `border-control`, `bg-primary`, `text-on-primary`,
+`bg-success-subtle`, `text-danger`.
 
 ---
 
@@ -38,15 +42,15 @@ is a single-file change (FR-1114, NFR-007).
 
 | Token                    | Value              | Use                                            |
 | ------------------------ | ------------------ | ---------------------------------------------- |
-| `--color-bg`             | `#F7F8FC`          | Application background                         |
+| `--color-canvas`         | `#F7F8FC`          | Application background                         |
 | `--color-surface`        | `#FFFFFF`          | Cards, panels, tables                          |
-| `--color-surface-raised` | `#FFFFFF` + shadow | Popovers, dialogs, dropdowns                   |
-| `--color-surface-sunken` | `#EFF1F7`          | Wells, code block background, inactive track   |
-| `--color-text`           | `#101828`          | Primary text                                   |
-| `--color-text-muted`     | `#475467`          | Secondary text, labels, captions               |
-| `--color-text-subtle`    | `#667085`          | Metadata, timestamps, placeholders             |
-| `--color-border`         | `#E4E7EC`          | Decorative separators, card edges              |
-| `--color-border-control` | `#79869C`          | Input, checkbox and control boundaries         |
+| `--color-raised`         | `#FFFFFF` + shadow | Popovers, dialogs, dropdowns                   |
+| `--color-sunken`         | `#EFF1F7`          | Wells, code block background, inactive track   |
+| `--color-ink`            | `#101828`          | Primary text                                   |
+| `--color-muted`          | `#475467`          | Secondary text, labels, captions               |
+| `--color-subtle`         | `#667085`          | Metadata, timestamps, placeholders             |
+| `--color-line`           | `#E4E7EC`          | Decorative separators, card edges              |
+| `--color-control`        | `#79869C`          | Input, checkbox and control boundaries         |
 | `--color-primary`        | `#3155D9`          | Primary actions, active navigation, links      |
 | `--color-primary-hover`  | `#2A49BE`          | Primary hover                                  |
 | `--color-primary-active` | `#233FA8`          | Primary pressed                                |
@@ -62,21 +66,21 @@ is a single-file change (FR-1114, NFR-007).
 
 ### 2.2 Dark theme
 
-| Token                    | Value     | Use                    |
-| ------------------------ | --------- | ---------------------- |
-| `--color-bg`             | `#0B0F17` | Application background |
-| `--color-surface`        | `#151A23` | Cards, panels          |
-| `--color-surface-sunken` | `#10151D` | Code blocks, wells     |
-| `--color-text`           | `#E6E9F0` | Primary text           |
-| `--color-text-muted`     | `#9BA6B8` | Secondary text         |
-| `--color-border`         | `#2A3140` | Decorative separators  |
-| `--color-border-control` | `#667085` | Control boundaries     |
-| `--color-primary`        | `#8AA2F5` | Primary accent on dark |
-| `--color-on-primary`     | `#0B0F17` | Text on primary        |
-| `--color-accent`         | `#4FD1C5` | Secondary emphasis     |
-| `--color-success`        | `#4ADE80` | Passed, complete       |
-| `--color-warning`        | `#FBBF24` | Attention              |
-| `--color-danger`         | `#F87171` | Failed, destructive    |
+| Token                | Value     | Use                    |
+| -------------------- | --------- | ---------------------- |
+| `--color-canvas`     | `#0B0F17` | Application background |
+| `--color-surface`    | `#151A23` | Cards, panels          |
+| `--color-sunken`     | `#10151D` | Code blocks, wells     |
+| `--color-ink`        | `#E6E9F0` | Primary text           |
+| `--color-muted`      | `#9BA6B8` | Secondary text         |
+| `--color-line`       | `#2A3140` | Decorative separators  |
+| `--color-control`    | `#667085` | Control boundaries     |
+| `--color-primary`    | `#8AA2F5` | Primary accent on dark |
+| `--color-on-primary` | `#0B0F17` | Text on primary        |
+| `--color-accent`     | `#4FD1C5` | Secondary emphasis     |
+| `--color-success`    | `#4ADE80` | Passed, complete       |
+| `--color-warning`    | `#FBBF24` | Attention              |
+| `--color-danger`     | `#F87171` | Failed, destructive    |
 
 Dark mode uses surface elevation rather than shadow for depth; borders replace shadows entirely.
 
@@ -112,7 +116,7 @@ Measured with the WCAG 2.x relative-luminance formula. All ratios below are comp
    darkened to `#0F766E` (**5.47**) for any text or white-on-accent use. `#0D9488` remains
    acceptable for large display text and non-text graphics only.
 2. Border `#E4E7EC` reaches **1.24** against white — acceptable for decorative separators but not
-   for control boundaries, which require 3:1. A separate `--color-border-control` (`#79869C`,
+   for control boundaries, which require 3:1. A separate `--color-control` (`#79869C`,
    **3.68**) is introduced for inputs, checkboxes, radios and switches.
 
 Every status colour is paired with an icon and a text label so meaning never rests on colour
@@ -169,7 +173,7 @@ Verified at 360, 390, 768, 1024, 1366 and 1440px (NFR-001).
 - **Buttons** — variants: primary, secondary (bordered), ghost, danger, link. Sizes: sm 32px,
   md 40px, lg 48px. Minimum touch target 44px on mobile. Loading state replaces the label with a
   spinner and keeps the width, and the button stays disabled while pending.
-- **Inputs** — label above, 40px height, 1px `--color-border-control`, 2px focus ring offset 2px,
+- **Inputs** — label above, 40px height, 1px `--color-control`, 2px focus ring offset 2px,
   helper text below, error text replacing helper text with an icon and `aria-describedby`.
 - **Cards** — border by default, shadow only when raised. Used for grouping, comparison and
   navigation; never as a wrapper around a single statistic.
