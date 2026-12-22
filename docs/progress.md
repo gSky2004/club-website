@@ -1,9 +1,9 @@
 # Project Progress
 
-**Current phase:** Phase 2 — Frontend foundation and authentication
-**Phase 2 status:** Complete, awaiting review
-**Approved phases:** Phase 0, Phase 1, Phase 2
-**Next approved task:** none — Phase 3 requires explicit approval
+**Current phase:** Phase 3 — Student learning experience
+**Phase 3 status:** Complete, awaiting review
+**Approved phases:** Phase 0, Phase 1, Phase 2, Phase 3
+**Next approved task:** none — Phase 4 requires explicit approval
 **Last updated:** 2026-12-22
 
 ---
@@ -14,9 +14,9 @@
 | ----- | --------------------------------------- | ---------------------------- |
 | 0     | Discovery and requirements              | Complete — approved          |
 | 1     | Visual design and interactive prototype | Complete — approved          |
-| 2     | Frontend foundation and authentication  | Complete — awaiting review   |
-| 3     | Student learning experience             | Not started — needs approval |
-| 4     | Assessments and practice                | Not started                  |
+| 2     | Frontend foundation and authentication  | Complete — approved          |
+| 3     | Student learning experience             | Complete — awaiting review   |
+| 4     | Assessments and practice                | Not started — needs approval |
 | 5     | Instructor workspace                    | Not started                  |
 | 6     | Administration and MVP completion       | Not started                  |
 | 7     | Community and gamification              | Not started                  |
@@ -25,175 +25,152 @@
 
 ---
 
-## 2. Completed in Phase 0
+## 2. Completed in earlier phases
 
-Requirements analysis (104 functional, 14 non-functional), 7 actors, a 45-permission role
-matrix, 103 business rules, 32 user stories, the 10 critical journeys, the information
-architecture, the proposed frontend architecture, the API contracts with 16 backend
-enforcement obligations, the design direction and the development roadmap. Full detail in
-the documents listed in §7.
+- **Phase 0** — requirements (104 FR, 14 NFR), actors, 45-permission matrix, 103 business
+  rules, user stories, the 10 journeys, information architecture, API contracts with 16
+  backend obligations, design direction, roadmap.
+- **Phase 1** — design tokens with contrast enforced by tests, typography, 13 primitives on
+  Radix, navigation shell, themed charts, five prototype screens.
+- **Phase 2** — service abstraction with a transport switch, mock backend with one store,
+  error taxonomy, session in the query cache, route guards, authentication and membership
+  screens, onboarding, and the full public site.
 
-## 3. Completed in Phase 1
+## 3. Completed in Phase 3
 
-Design tokens in light and dark with contrast enforced by tests, self-hosted typography,
-13 interface primitives built on Radix under the shadcn/ui pattern, the navigation shell,
-themed charts with tabular alternatives, and five interactive prototype screens.
-
-## 4. Completed in Phase 2
-
-| Area                   | Output                                                                                                                                                                          |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Domain models          | `src/types/` — user, roles, membership, onboarding, catalogue, events, projects, certificates                                                                                   |
-| Permission model       | `src/lib/permissions.ts` — the matrix from the information architecture, with tests                                                                                             |
-| Validation             | `src/schemas/auth.schema.ts` — registration, login, recovery, onboarding, contact, certificate codes                                                                            |
-| Service abstraction    | `src/services/api/client.ts` — one client, transport chosen by configuration (mock today, HTTP later)                                                                           |
-| Error model            | `ApiError` with a code taxonomy matching `docs/api-contracts.md` §1.2                                                                                                           |
-| Mock backend           | `src/mocks/` — one in-memory store, per-domain handlers, path-matched routing, local persistence                                                                                |
-| Network simulation     | Configurable latency and failure rate, so loading, error and retry states can be reviewed on demand                                                                             |
-| Query layer            | TanStack Query with centralised keys and a retry policy that does not retry a 404 or a validation failure                                                                       |
-| Session                | `AuthProvider` over the query cache; no password or token is ever held client-side                                                                                              |
-| Route guards           | `RequireAuth` → `RequireActive` → `RequireOnboarded` → `RequirePermission`, composed per route subtree                                                                          |
-| Authentication screens | Sign in, registration, email verification, forgot password, reset password                                                                                                      |
-| Membership screens     | Pending, rejected, suspended, and the not-authorised page                                                                                                                       |
-| Onboarding             | Four-step resumable wizard: profile, interests, level, learning path                                                                                                            |
-| Role-aware navigation  | Workspace switcher showing only the workspaces a member's roles allow; sign-out in the top bar                                                                                  |
-| Demo session           | Development-only panel: account switcher, simulated network, reset demo data, and `?demo=` links                                                                                |
-| Public site            | Home, about, learning paths and detail, catalogue with search/filter/sort/pagination, course detail, projects, events with registration, certificate verification, contact, 404 |
-| Form primitives        | Field, Select, Textarea, Checkbox, CheckboxChip, RadioCard, Alert, Toast, Pagination                                                                                            |
+| Area                    | Output                                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------------------------- |
+| Progress engine         | `src/features/progress/lib/progress.ts` — pure, 20 unit tests. Weighting, renormalisation, unlocking |
+| Learning domain models  | `src/types/learning.ts` — enrolment, completion, bookmarks, notes, lesson blocks, submissions        |
+| Lesson content          | `src/mocks/data/lessons.ts` — JavaScript Programming authored end to end, plus a sample elsewhere    |
+| Seeded activity         | Enrolments, completions, deadlines, graded submissions and announcements, dated relative to today    |
+| Mock handlers           | Enrolment, curriculum, lesson view, completion, bookmark, notes, resume, path progress, dashboard    |
+| Student dashboard       | Resume card, deadlines, active courses, instructor feedback, weekly activity — all from real records |
+| My courses              | Grouped into in progress, not started and completed                                                  |
+| Authenticated catalogue | Search, filter, sort, pagination, enrol in place, and per-card state                                 |
+| Course overview         | Curriculum with per-item state, weighting breakdown, outstanding mandatory items                     |
+| Learning paths          | Index and roadmap with stage state, per-course progress and a locked final project                   |
+| Learning workspace      | Real lesson rendering, curriculum rail, notes, resources, bookmark, completion, previous and next    |
+| Resume                  | The last item opened is recorded and the dashboard returns the member to it                          |
+| Content issue reporting | Recorded against the item, not merely acknowledged (FR-414)                                          |
 
 ---
 
-## 5. Executed checks
+## 4. Executed checks
 
-Run on 2026-12-22 against the Phase 2 tree. Results as observed.
+Run on 2026-12-22 against the Phase 3 tree. Results as observed.
 
-| Check              | Command               | Result                       |
-| ------------------ | --------------------- | ---------------------------- |
-| Type check         | `npm run typecheck`   | **Pass** — no errors         |
-| Lint               | `npm run lint`        | **Pass** — no diagnostics    |
-| Unit and component | `npm test`            | **Pass** — 8 files, 85 tests |
-| Browser tests      | `npx playwright test` | **Pass** — 63 of 63          |
-| Production build   | `npm run build`       | **Pass**                     |
+| Check              | Command               | Result                         |
+| ------------------ | --------------------- | ------------------------------ |
+| Type check         | `npm run typecheck`   | **Pass** — no errors           |
+| Lint               | `npm run lint`        | **Pass** — no diagnostics      |
+| Unit and component | `npm test`            | **Pass** — 10 files, 119 tests |
+| Browser tests      | `npx playwright test` | **Pass** — 100 of 100          |
+| Production build   | `npm run build`       | **Pass**                       |
 
-### What the tests cover
+### What the new tests cover
 
-- **Unit** — permission resolution across roles, contrast of every token pair, registration
-  and login validation rules including phone and password formats.
-- **Integration** (17 tests, against the real provider stack and the mock services) —
-  unauthenticated redirect to sign-in, a student blocked from `/teach` and `/admin` with no
-  administrative data rendered, each membership state, onboarding resumption, sign-in failure
-  that does not reveal which half was wrong, registration creating a pending membership,
-  duplicate email reported on the email field, input preserved through validation failure, and
-  a failed request showing an error with a retry action.
-- **Browser** (63 checks) — journeys J1 and J8 end to end, membership states, catalogue
-  search and empty state, drafts never listed, plus the Phase 1 responsive matrix: five
-  screens at 360, 390, 768, 1024, 1366 and 1440px in both themes.
+- **Progress engine (20 unit tests)** — weighting across components, renormalisation when a
+  course has no quizzes or no project, a failed quiz counting as recorded but not complete,
+  optional items counting towards progress but not completion, module unlocking, the reason
+  a module is locked, the current item, and a course with no items at all.
+- **Learning integration (14 tests)** — the dashboard's resume card and deadline ordering,
+  real instructor feedback, the empty state for a member with no enrolments, My Courses
+  grouping, enrolment blocked by an unmet prerequisite, successful enrolment, locked modules
+  with reasons, lesson rendering with resources, completing an item and seeing the figure
+  recomputed, a locked item refusing to show content, and the roadmap.
+- **Browser (11 new)** — journey J2 end to end, journey J7 proving one completion changes
+  the course page, My Courses and the dashboard, notes surviving a reload, bookmarking,
+  copying code, prerequisites, and journey J9 completing a lesson at 360px.
 
 ### Bundle sizes (gzipped)
 
-| Chunk                                 | Size     | Loaded by                      |
-| ------------------------------------- | -------- | ------------------------------ |
-| `index` (React, Router, Query, Radix) | 163.6 kB | every route                    |
-| `index.css`                           | ~13 kB   | every route                    |
-| `auth.schema` (Zod + schemas)         | 38.7 kB  | form routes only               |
-| `home-page`                           | 4.3 kB   | `/`                            |
-| `courses-page`                        | 3.5 kB   | `/courses`                     |
-| `register-page`                       | 2.8 kB   | `/register`                    |
-| `CartesianChart` (Recharts)           | 105.3 kB | chart panels only, after paint |
+| Chunk                       | Size     | Loaded by                      |
+| --------------------------- | -------- | ------------------------------ |
+| `index` (shared)            | 175.0 kB | every route                    |
+| `auth.schema` (Zod)         | 38.7 kB  | form routes only               |
+| `student-dashboard`         | 3.7 kB   | `/app`                         |
+| `lesson-workspace`          | 5.8 kB   | `/learn/*`                     |
+| `CartesianChart` (Recharts) | 105.3 kB | chart panels only, after paint |
 
-Critical path per route is roughly **168 kB** (home, catalogue) to **205 kB** (registration,
-which pulls in Zod), against the 250 kB budget in NFR-005.
+Critical path per route is roughly **179 kB** (dashboard) to **214 kB** (registration),
+against the 250 kB budget in NFR-005. The shared chunk has grown with each phase and will
+need splitting before Phase 6 — tracked as B-903.
 
 ### Not executed, with reasons
 
-| Check                          | Reason                                                            |
-| ------------------------------ | ----------------------------------------------------------------- |
-| Screen-reader passes           | Needs a human listening; automated checks cannot replace it.      |
-| Firefox and Safari             | Only Chromium is installed in this environment.                   |
-| Real-device testing on Android | No device available here.                                         |
-| Real authentication            | There is no backend. Nothing here verifies a credential (see §8). |
-| Email delivery                 | No mail service; verification and reset are interface-only.       |
+| Check                          | Reason                                                                                                    |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Screen-reader passes           | Needs a human listening.                                                                                  |
+| Firefox and Safari             | Only Chromium is installed in this environment.                                                           |
+| Real-device testing on Android | No device available here.                                                                                 |
+| Quiz, lab and assignment flows | Phase 4. The items exist in the curriculum and count towards progress, but their interfaces do not exist. |
 
 ---
 
-## 6. Important design decisions
+## 5. Important design decisions
 
-Full reasoning in `docs/decisions.md`. Added in Phase 2:
+Added in Phase 3 (full reasoning in `docs/decisions.md`):
 
-- **ADR-014** The session lives in the query cache rather than component state plus an effect.
-- **ADR-015** `?demo=` is resolved inside the session query, before any guard can redirect.
-- **ADR-016** Select-driven numeric fields stay strings in the schema and convert at the
-  service boundary, so form input and output types match.
+- **ADR-017** Lesson content is typed blocks rather than HTML or Markdown: no injection
+  risk, consistent rendering, and an explicit set of what an author may produce.
+- **ADR-018** Per-item state is remounted rather than synchronised — the notes panel is
+  keyed by item id, which removes a whole class of stale-draft bug.
 
-Carried forward: ADR-001 to ADR-013.
-
----
-
-## 7. Current blockers
-
-None blocking Phase 2 completion.
-
-**Awaiting a decision:**
-
-| Item                                       | Needed by | Default if unanswered                        |
-| ------------------------------------------ | --------- | -------------------------------------------- |
-| Official club branding (colours, wordmark) | Phase 3   | Current palette and temporary wordmark       |
-| Platform display name confirmation         | Phase 3   | "DIT Software Club" via `VITE_PLATFORM_NAME` |
-| ESLint vs oxlint (ADR-007)                 | Any time  | oxlint stays                                 |
-| Real course content                        | Phase 3   | Demonstration content                        |
+The progress rules themselves were decided in **ADR-010**: computed on read, never stored.
 
 ---
 
-## 8. Known limitations at the end of Phase 2
+## 6. Current blockers
 
-1. **Nothing here is authentication.** The mock service checks that an account exists and
-   that the password is well formed. It verifies no credential, and the guards shape the
-   interface only. Every rule is listed in `docs/api-contracts.md` §6 as a backend obligation.
-2. There are no passwords in this repository, by design. Any demonstration account signs in
-   with any password of valid shape.
-3. The Phase 1 dashboards and the learning workspace still read `src/mocks/preview` directly.
-   They move onto the service layer as Phases 3 to 6 build them properly (backlog B-217).
-4. Email verification and password reset are interface-only; there is no mail service.
-5. The `/preview` index and the demo panel are development aids. The demo panel is absent
-   from a production build unless `VITE_ENABLE_DEMO_SESSION` is set.
-6. Course enrolment is not implemented. The course page sends a member to the catalogue;
-   enrolment arrives in Phase 3.
-7. Notification counts in the top bar are still placeholder figures from the prototypes.
+None blocking Phase 3 completion.
+
+| Item                                       | Needed by | Default if unanswered                      |
+| ------------------------------------------ | --------- | ------------------------------------------ |
+| Official club branding (colours, wordmark) | Phase 5   | Current palette and temporary wordmark     |
+| Real course content                        | Phase 5   | Demonstration content, one course authored |
+| ESLint vs oxlint (ADR-007)                 | Any time  | oxlint stays                               |
 
 ---
 
-## 9. Relevant implementation files
+## 7. Known limitations at the end of Phase 3
 
-| Path                        | Purpose                                                   |
-| --------------------------- | --------------------------------------------------------- |
-| `src/types/`                | Domain models                                             |
-| `src/schemas/`              | Zod validation, shared by forms and API payloads          |
-| `src/services/`             | API client, error model, per-domain services, query keys  |
-| `src/mocks/`                | Seed data, in-memory store, handlers, transport, latency  |
-| `src/lib/permissions.ts`    | The permission matrix                                     |
-| `src/lib/dates.ts`          | All user-facing date formatting, in the platform timezone |
-| `src/features/auth/`        | Session provider, guards, sign-in, registration, recovery |
-| `src/features/onboarding/`  | The four-step wizard                                      |
-| `src/features/membership/`  | Status pages and the not-authorised page                  |
-| `src/features/catalogue/`   | Hooks and the course card                                 |
-| `src/features/public-site/` | Every public page                                         |
-| `src/app/router/index.tsx`  | The route tree and its guards                             |
-| `e2e/`                      | Responsive matrix, authentication journeys, previews      |
+1. Quizzes, labs and assignments appear in the curriculum and count towards progress, but
+   opening one shows an honest note that its interface arrives in Phase 4. A member can mark
+   one complete, which is how progress propagation can be demonstrated today.
+2. Only JavaScript Programming is authored end to end. Other courses have outlines; an
+   unauthored lesson says so rather than showing placeholder text.
+3. Graded submissions are seeded, not created. Submitting and resubmitting is Phase 4.
+4. The instructor and administration dashboards still read `src/mocks/preview` (B-217);
+   Phases 5 and 6 move them onto the service layer.
+5. The resume point records the item, and the scroll ratio is stored but not yet restored on
+   load — the lesson opens at the top.
+6. Progress weighting is configurable in the engine but no interface exposes it yet.
+7. Notification counts in the top bar are still placeholder figures.
 
 ---
 
-## 10. Phase review format
+## 8. Relevant implementation files
 
-Every phase ends with a report in this structure:
+| Path                                    | Purpose                                         |
+| --------------------------------------- | ----------------------------------------------- |
+| `src/features/progress/lib/progress.ts` | The progress and unlocking engine               |
+| `src/types/learning.ts`                 | Learning domain models                          |
+| `src/mocks/data/lessons.ts`             | Authored lesson content                         |
+| `src/mocks/data/activity.ts`            | Enrolments, completions, deadlines, submissions |
+| `src/mocks/handlers/learning.ts`        | Enrolment, curriculum, completion, dashboard    |
+| `src/features/learning/`                | Hooks and the course, catalogue and path pages  |
+| `src/features/lessons/`                 | The learning workspace                          |
+| `src/features/dashboard/`               | The student dashboard                           |
+| `e2e/learning.spec.ts`                  | Journeys J2, J7 and J9                          |
 
-1. **Completed work** — deliverables
-2. **Screens and features** — pages, interactions, routes
-3. **Engineering decisions** — decisions and assumptions
-4. **Testing results** — executed, passed, failed, not executed with reasons
-5. **How I can review** — commands, URL, routes, demo accounts, workflows to test
-6. **Remaining issues** — limitations, bugs, deferrals
-7. **Next phase** — name and scope
-8. **Approval status** — `PHASE [N] COMPLETED — AWAITING YOUR REVIEW`
+---
+
+## 9. Phase review format
+
+1. **Completed work** · 2. **Screens and features** · 3. **Engineering decisions** ·
+2. **Testing results** · 5. **How I can review** · 6. **Remaining issues** ·
+3. **Next phase** · 8. **Approval status**
 
 Then stop and wait for `APPROVE PHASE [N] AND CONTINUE`, `REVISE PHASE [N]`, or
 `PAUSE DEVELOPMENT`.

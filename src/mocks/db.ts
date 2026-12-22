@@ -8,7 +8,15 @@
  * Nothing sensitive is written here. There are no passwords or tokens (BR-103).
  */
 
+import {
+  seedAnnouncements,
+  seedCompletions,
+  seedDueDates,
+  seedEnrolments,
+  seedSubmissions,
+} from '@/mocks/data/activity'
 import { seedCourses, seedModules, seedPaths } from '@/mocks/data/catalogue'
+import { seedLessons } from '@/mocks/data/lessons'
 import { seedCertificates, seedEvents, seedProjects } from '@/mocks/data/community'
 import { seedUsers } from '@/mocks/data/users'
 import type {
@@ -19,10 +27,19 @@ import type {
   LearningPath,
   ShowcaseProject,
 } from '@/types/catalogue'
+import type {
+  Announcement,
+  Bookmark,
+  Enrolment,
+  ItemCompletion,
+  Lesson,
+  LessonNote,
+  Submission,
+} from '@/types/learning'
 import type { User } from '@/types/user'
 
 const STORAGE_KEY = 'dsc.mock.db'
-const STORAGE_VERSION = 2
+const STORAGE_VERSION = 4
 
 export interface MockDatabase {
   version: number
@@ -33,6 +50,15 @@ export interface MockDatabase {
   events: ClubEvent[]
   projects: ShowcaseProject[]
   certificates: CertificateRecord[]
+  lessons: Lesson[]
+  enrolments: Enrolment[]
+  completions: ItemCompletion[]
+  bookmarks: Bookmark[]
+  notes: LessonNote[]
+  submissions: Submission[]
+  announcements: Announcement[]
+  /** Deadlines by curriculum item id. */
+  dueDates: Record<string, string>
   /** Id of the signed-in user, or null. The demo session holds no credential. */
   currentUserId: string | null
   /** Registrations made in this demo, keyed by event id. */
@@ -43,6 +69,15 @@ export interface MockDatabase {
     subject: string
     message: string
     at: string
+  }>
+  /** Content problems reported by members (FR-414). */
+  contentIssues: Array<{
+    id: string
+    userId: string
+    courseSlug: string
+    itemId: string
+    description: string
+    reportedAt: string
   }>
 }
 
@@ -56,9 +91,18 @@ function seed(): MockDatabase {
     events: structuredClone(seedEvents),
     projects: structuredClone(seedProjects),
     certificates: structuredClone(seedCertificates),
+    lessons: structuredClone(seedLessons),
+    enrolments: structuredClone(seedEnrolments),
+    completions: structuredClone(seedCompletions),
+    bookmarks: [],
+    notes: [],
+    submissions: structuredClone(seedSubmissions),
+    announcements: structuredClone(seedAnnouncements),
+    dueDates: structuredClone(seedDueDates),
     currentUserId: null,
     eventRegistrations: [],
     contactMessages: [],
+    contentIssues: [],
   }
 }
 

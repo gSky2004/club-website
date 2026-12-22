@@ -6,6 +6,46 @@ instruction from the Technical Lead.
 
 ---
 
+## ADR-018 — State that belongs to one item is remounted, not synchronised
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+The lesson notes panel is its own component with `key={itemId}`, so moving to another item
+remounts it with that item's note as initial state.
+
+**Why:** The first attempt kept the draft in the workspace and copied the loaded note into
+it when the item changed, tracked with a ref. The linter flagged reading a ref during
+render, and it was right: that is the shape of bug where a note from one lesson briefly
+appears under another. Remounting removes the synchronisation entirely — there is nothing
+to get out of step.
+
+**Consequence:** The same pattern applies to any per-item draft added later, such as a
+quiz attempt or an assignment response.
+
+---
+
+## ADR-017 — Lesson content is typed blocks, not a string of markup
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+A lesson is an array of discriminated-union blocks — paragraph, heading, list,
+definitions, code, callout, video — rendered by a component per kind.
+
+**Why:** Storing HTML would mean either trusting instructor input or sanitising it, and
+instructors will be students. Storing Markdown would mean shipping a parser and still
+deciding what subset is allowed. Typed blocks make the allowed set explicit, render through
+the design system so every lesson looks the same, and carry no injection risk: a code block
+is text in a `<pre>`, never executed (BR-063).
+
+**Rejected:** Markdown with a sanitiser — more flexible for authors, but the flexibility is
+mostly ways to produce an inconsistent page.
+
+**Consequence:** The Phase 5 lesson editor builds blocks rather than offering a rich-text
+field. Any new content kind is a new variant plus a renderer, which is a visible change
+rather than an invisible one.
+
+---
+
 ## ADR-016 — Form fields that a select produces stay strings
 
 **Date:** 2026-12-22 · **Status:** Accepted

@@ -1,12 +1,15 @@
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, XAxis, YAxis } from 'recharts'
 
-import type { PreviewActivity } from '@/mocks/preview/types'
+export interface ActivityPoint {
+  day: string
+  minutes: number
+}
 
 /**
  * Weekly study minutes. Every chart has a tabular alternative for assistive technology
  * and for anyone who cannot read the visual encoding (docs/design-system.md §9).
  */
-export function ActivityChart({ data, caption }: { data: PreviewActivity[]; caption: string }) {
+export function ActivityChart({ data, caption }: { data: ActivityPoint[]; caption: string }) {
   const total = data.reduce((sum, point) => sum + point.minutes, 0)
 
   return (

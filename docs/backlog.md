@@ -49,18 +49,18 @@ Status: `todo` · `in-progress` · `done` · `deferred`.
 
 | Id    | Item                                                          | Priority | Requirements    | Status |
 | ----- | ------------------------------------------------------------- | -------- | --------------- | ------ |
-| B-301 | Student dashboard, all sections, real data                    | P0       | FR-201 – FR-210 | todo   |
-| B-302 | Learning path index and roadmap with lock reasons             | P0       | FR-301 – FR-306 | todo   |
-| B-303 | Authenticated catalogue: search, filter, sort                 | P0       | FR-402          | todo   |
-| B-304 | Course detail and enrolment with prerequisite enforcement     | P0       | FR-403          | todo   |
-| B-305 | My Courses                                                    | P0       | FR-404          | todo   |
-| B-306 | Course overview and curriculum navigation                     | P0       | FR-405, FR-406  | todo   |
-| B-307 | Lesson viewer: rich text, code copy, images, video, resources | P0       | FR-407, FR-415  | todo   |
-| B-308 | Lesson completion and progress propagation                    | P0       | FR-408          | todo   |
-| B-309 | Resume learning                                               | P0       | FR-409          | todo   |
-| B-310 | Bookmarks and personal notes                                  | P1       | FR-411, FR-412  | todo   |
-| B-311 | Report content issue                                          | P2       | FR-414          | todo   |
-| B-312 | Progress calculation engine with weighting model              | P0       | FR-901, FR-907  | todo   |
+| B-301 | Student dashboard, all sections, real data                    | P0       | FR-201 – FR-210 | done   |
+| B-302 | Learning path index and roadmap with lock reasons             | P0       | FR-301 – FR-306 | done   |
+| B-303 | Authenticated catalogue: search, filter, sort                 | P0       | FR-402          | done   |
+| B-304 | Course detail and enrolment with prerequisite enforcement     | P0       | FR-403          | done   |
+| B-305 | My Courses                                                    | P0       | FR-404          | done   |
+| B-306 | Course overview and curriculum navigation                     | P0       | FR-405, FR-406  | done   |
+| B-307 | Lesson viewer: rich text, code copy, images, video, resources | P0       | FR-407, FR-415  | done   |
+| B-308 | Lesson completion and progress propagation                    | P0       | FR-408          | done   |
+| B-309 | Resume learning                                               | P0       | FR-409          | done   |
+| B-310 | Bookmarks and personal notes                                  | P1       | FR-411, FR-412  | done   |
+| B-311 | Report content issue                                          | P2       | FR-414          | done   |
+| B-312 | Progress calculation engine with weighting model              | P0       | FR-901, FR-907  | done   |
 
 ## Phase 4 — Assessments and practice
 

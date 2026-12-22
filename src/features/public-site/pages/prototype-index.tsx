@@ -21,7 +21,7 @@ const screens = [
       'Resume card, deadlines ordered with overdue first, active courses, instructor feedback, weekly activity.',
   },
   {
-    to: '/learn/javascript-programming/lesson/i8',
+    to: '/learn/javascript-programming/lesson/i-js-8',
     name: 'Learning workspace',
     requirement: 'FR-407, FR-413',
     notes:

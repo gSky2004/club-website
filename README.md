@@ -4,10 +4,10 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 2 — foundation, services and authentication complete.**
-> The public site, sign-in, registration, onboarding, membership states and route
-> protection all run against a typed mock service layer. The learning experience itself
-> arrives in Phase 3.
+> **Status: Phase 3 — the student learning experience is complete.**
+> A member can enrol, work through a course, complete items, leave and resume, with
+> progress computed from what they have actually done. JavaScript Programming is authored
+> end to end. Quizzes, labs and assignments arrive in Phase 4.
 >
 > **Nothing here authenticates anybody.** The mock service verifies no credential and the
 > route guards shape the interface only; enforcement is a backend obligation, listed in
@@ -34,6 +34,10 @@ Planned backend, not yet built: Node.js · Express · TypeScript · PostgreSQL �
 With `npm run dev`, a development-only panel sits in the bottom-left corner. It switches
 between demonstration accounts, simulates a slow or failing connection so loading and error
 states can be seen on demand, and resets the demo data.
+
+Try the learning journey: open `/learn/javascript-programming/lesson/i-js-8?demo=u-student-active`,
+mark it complete, then look at the course page, My Courses and the dashboard — the figure is
+recomputed in all three from the same records.
 
 You can also link straight to a workspace: `/app?demo=u-student-active`,
 `/teach?demo=u-instructor`, `/admin?demo=u-admin`. Other accounts cover a pending

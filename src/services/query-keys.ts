@@ -28,6 +28,16 @@ export const queryKeys = {
     detail: (slug: string) => ['events', 'detail', slug] as const,
   },
 
+  dashboard: ['dashboard'] as const,
+
+  learning: {
+    all: ['learning'] as const,
+    myCourses: ['learning', 'my-courses'] as const,
+    course: (slug: string) => ['learning', 'course', slug] as const,
+    item: (slug: string, itemId: string) => ['learning', 'item', slug, itemId] as const,
+    path: (slug: string) => ['learning', 'path', slug] as const,
+  },
+
   projects: {
     all: ['projects'] as const,
     list: ['projects', 'list'] as const,

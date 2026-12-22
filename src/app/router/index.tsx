@@ -98,6 +98,21 @@ const OnboardingPage = lazy(async () => ({
   default: (await import('@/features/onboarding/pages/onboarding-page')).OnboardingPage,
 }))
 
+const MyCoursesPage = lazy(async () => ({
+  default: (await import('@/features/learning/pages/my-courses-page')).MyCoursesPage,
+}))
+const CourseOverviewPage = lazy(async () => ({
+  default: (await import('@/features/learning/pages/course-overview-page')).CourseOverviewPage,
+}))
+const AppCataloguePage = lazy(async () => ({
+  default: (await import('@/features/learning/pages/app-catalogue-page')).AppCataloguePage,
+}))
+const MyPathsPage = lazy(async () => ({
+  default: (await import('@/features/learning/pages/path-pages')).MyPathsPage,
+}))
+const PathRoadmapPage = lazy(async () => ({
+  default: (await import('@/features/learning/pages/path-pages')).PathRoadmapPage,
+}))
 const StudentDashboard = lazy(async () => ({
   default: (await import('@/features/dashboard/pages/student-dashboard')).StudentDashboard,
 }))
@@ -389,6 +404,102 @@ export function AppRoutes() {
               unreadCount={3}
             >
               <StudentDashboard />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/courses"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'My courses' }]}
+            >
+              <MyCoursesPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/courses/:slug"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[
+                { label: 'Dashboard', to: '/app' },
+                { label: 'My courses', to: '/app/courses' },
+                { label: 'Course' },
+              ]}
+            >
+              <CourseOverviewPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/catalogue"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Catalogue' }]}
+            >
+              <AppCataloguePage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/catalogue/:slug"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[
+                { label: 'Dashboard', to: '/app' },
+                { label: 'Catalogue', to: '/app/catalogue' },
+                { label: 'Course' },
+              ]}
+            >
+              <CourseOverviewPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/paths"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Learning paths' }]}
+            >
+              <MyPathsPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/paths/:slug"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[
+                { label: 'Dashboard', to: '/app' },
+                { label: 'Learning paths', to: '/app/paths' },
+                { label: 'Roadmap' },
+              ]}
+            >
+              <PathRoadmapPage />
             </Workspace_>
           </Member>
         }

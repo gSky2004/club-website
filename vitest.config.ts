@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    // Integration tests walk lazily loaded routes and several mock requests.
+    testTimeout: 20_000,
     environment: 'jsdom',
     setupFiles: ['./src/tests/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],

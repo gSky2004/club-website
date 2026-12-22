@@ -6,6 +6,7 @@
 
 import * as auth from '@/mocks/handlers/auth'
 import * as catalogue from '@/mocks/handlers/catalogue'
+import * as learning from '@/mocks/handlers/learning'
 import { simulateLatency, shouldFail } from '@/mocks/latency'
 import { ApiError } from '@/services/api/error'
 import type { HttpMethod, RequestOptions } from '@/services/api/types'
@@ -60,6 +61,40 @@ const routes: Route[] = [
   route('POST', '/dev/session', ({ body }) =>
     auth.switchDemoUser((body as { userId: string }).userId),
   ),
+
+  // Learning (Phase 3)
+  route('GET', '/me/dashboard', () => learning.dashboard()),
+  route('GET', '/me/courses', () => learning.myCourses()),
+  route('POST', '/courses/:slug/enrolments', ({ params }) => learning.enrol(params['slug'] ?? '')),
+  route('GET', '/me/courses/:slug', ({ params }) => learning.learnerCourse(params['slug'] ?? '')),
+  route('GET', '/me/courses/:slug/items/:itemId', ({ params }) =>
+    learning.lessonView(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/me/courses/:slug/items/:itemId/completion', ({ params, body }) =>
+    learning.setCompletion(
+      params['slug'] ?? '',
+      params['itemId'] ?? '',
+      (body as { complete: boolean }).complete,
+    ),
+  ),
+  route('PUT', '/me/courses/:slug/items/:itemId/bookmark', ({ params }) =>
+    learning.toggleBookmark(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/me/items/:itemId/note', ({ params, body }) =>
+    learning.saveNote(params['itemId'] ?? '', (body as { body: string }).body),
+  ),
+  route('PUT', '/me/courses/:slug/resume', ({ params, body }) => {
+    const payload = body as { itemId: string; scrollRatio?: number }
+    return learning.saveResumePoint(params['slug'] ?? '', payload.itemId, payload.scrollRatio)
+  }),
+  route('POST', '/me/courses/:slug/items/:itemId/issues', ({ params, body }) =>
+    learning.reportContentIssue(
+      params['slug'] ?? '',
+      params['itemId'] ?? '',
+      (body as { description: string }).description,
+    ),
+  ),
+  route('GET', '/me/paths/:slug', ({ params }) => learning.pathProgress(params['slug'] ?? '')),
 
   // Catalogue
   route('GET', '/courses', ({ query }) =>
