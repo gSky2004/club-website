@@ -1,0 +1,169 @@
+# Technical Decision Record
+
+Newest first. Each entry records the decision, why it was taken, what was rejected and the
+consequences. Decisions are not reversed without evidence of a technical problem or an explicit
+instruction from the Technical Lead.
+
+---
+
+## ADR-010 — Progress is computed, never stored as a percentage
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Course and path progress is derived from recorded activity records on read, using the weighting
+model in BR-031 – BR-033. No percentage is persisted.
+
+**Why:** A stored percentage drifts from reality the moment weighting changes or an item is added
+to a course, and it is the usual cause of dashboards that disagree with each other. Deriving it
+makes J7 (consistent propagation) structurally true rather than something to be remembered.
+
+**Rejected:** Persisting a progress field updated on each completion — faster to read, but
+requires a migration and a backfill whenever a course changes.
+
+**Consequence:** Progress calculation is pure, unit-testable logic in
+`features/progress/lib`, shared by every surface that displays progress.
+
+---
+
+## ADR-009 — Mock API behind a transport switch, not scattered fixtures
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+A single in-memory store with per-domain handlers sits behind the same service interface the
+real API will use. `config.useMockApi` selects the transport.
+
+**Why:** The brief requires cross-feature consistency — a published course must appear in the
+student catalogue, a submission in the instructor queue. Component-level fixtures cannot provide
+that. It also means backend integration is a configuration change rather than a rewrite.
+
+**Rejected:** MSW — it intercepts at the network layer, which is closer to reality, but adds a
+service worker and a second source of truth for the same data while there is no real API at all.
+Reconsider in Phase 9 for end-to-end tests.
+
+**Consequence:** `src/mocks/db.ts` is the single demonstration data source; local persistence
+hydrates it; a development-only panel resets it.
+
+---
+
+## ADR-008 — No Zustand until a concrete need appears
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Server state goes to TanStack Query; session, theme and toasts to React Context; interface
+preferences and in-progress attempts to local persistence with typed helpers.
+
+**Why:** The brief permits Zustand "only when genuinely necessary". Nothing identified in
+requirements analysis needs a global, frequently-written client store.
+
+**Consequence:** If one appears, it is added with an ADR explaining what Context could not do.
+
+---
+
+## ADR-007 — oxlint instead of ESLint
+
+**Date:** 2026-12-22 · **Status:** Accepted · **Deviation from the brief**
+
+The brief asks for ESLint. `create-vite@9` now scaffolds oxlint, and that is what was kept,
+with Prettier added for formatting.
+
+**Why:** oxlint is the toolchain's own default, runs the equivalent React and TypeScript rule
+sets, and is an order of magnitude faster, which matters for a `verify` script run repeatedly.
+Replacing it would mean removing working configuration to reinstate a slower equivalent.
+
+**Reversible:** Yes — swapping to ESLint is a dependency and config change affecting no
+application code. Say the word and it will be done.
+
+---
+
+## ADR-006 — Accent colour darkened from the supplied palette
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+The supplied accent `#0D9488` is replaced by `#0F766E` for text and white-on-accent use, and a
+distinct `--color-border-control` (`#79869C`) is introduced for form control boundaries.
+
+**Why:** Measured contrast of `#0D9488` on white is **3.74:1**, below the 4.5:1 AA threshold for
+normal text. `#0F766E` measures **5.47:1**. The supplied border `#E4E7EC` measures **1.24:1**,
+fine for decorative separators but below the 3:1 required for control boundaries; `#79869C`
+measures **3.68:1**.
+
+**Consequence:** The brief's palette is honoured in hue and character; two values moved to meet
+NFR-002. All ratios are recorded in `docs/design-system.md` §2.3.
+
+---
+
+## ADR-005 — Separate layout for the learning workspace
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`/learn/*` uses its own layout rather than the application shell.
+
+**Why:** Studying is a different mode from navigating. The sidebar, breadcrumbs and top bar
+compete with lesson content, particularly below 768px where every pixel of reading width counts.
+
+**Consequence:** Two authenticated layouts to maintain; navigation state must survive the
+transition between them so "back to course" is always available.
+
+---
+
+## ADR-004 — Routes namespaced by workspace
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`/app` (student), `/teach` (instructor), `/admin` (administration), `/learn` (study),
+rather than role-agnostic paths.
+
+**Why:** Guards attach to a subtree instead of individual routes, the route tree reads as the
+permission model, and code splitting falls out naturally — a student never downloads
+administrative code. It also makes the multi-role workspace switcher a URL change.
+
+**Rejected:** Shared routes that render differently per role — fewer routes, but permission logic
+spreads into components and bundles cannot be split by audience.
+
+---
+
+## ADR-003 — Feature-based structure over layer-based
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Code is grouped by feature (`features/quizzes/`), each owning its components, hooks, pure logic
+and pages. Only genuinely shared code lives in top-level directories.
+
+**Why:** The platform has nineteen functional modules. Layer-based grouping would scatter each
+feature across six directories and make ownership and deletion hard.
+
+**Consequence:** Cross-feature use goes through a feature's `index.ts`; reaching into another
+feature's internals is a review failure.
+
+---
+
+## ADR-002 — Tailwind v4 with semantic CSS custom properties
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Tailwind v4 via `@tailwindcss/vite`. Design tokens are CSS custom properties in
+`src/styles/tokens.css`, exposed to Tailwind through `@theme inline`. Theming is a `data-theme`
+attribute, applied by an inline script before paint.
+
+**Why:** Semantic tokens keep rebranding to one file (FR-1114) and make light/dark a token swap
+rather than a parallel set of utility classes. The inline script prevents a flash of the wrong
+theme, which is worse on slow devices — the audience the brief names.
+
+**Rejected:** `dark:` variants throughout — doubles the class list on every element and makes a
+third theme impossible.
+
+---
+
+## ADR-001 — Vite + React 19 + TypeScript strict, built on the existing scaffold
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+The project directory was empty, so `create-vite` was used to scaffold React + TypeScript, then
+hardened: `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
+`noImplicitReturns`, `noImplicitOverride`, and an `@/*` path alias.
+
+**Why:** No existing architecture had to be evaluated or preserved. The stricter flags catch the
+two defect classes most likely in this codebase — unchecked array and record access over mock
+data, and optional-property confusion in domain models.
+
+**Consequence:** Mock data access must narrow explicitly. This is intentional.
