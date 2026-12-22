@@ -6,6 +6,7 @@
 
 import * as auth from '@/mocks/handlers/auth'
 import * as catalogue from '@/mocks/handlers/catalogue'
+import * as assessment from '@/mocks/handlers/assessment'
 import * as learning from '@/mocks/handlers/learning'
 import { simulateLatency, shouldFail } from '@/mocks/latency'
 import { ApiError } from '@/services/api/error'
@@ -94,7 +95,78 @@ const routes: Route[] = [
       (body as { description: string }).description,
     ),
   ),
+  route('GET', '/me/progress', () => learning.progressAnalytics()),
   route('GET', '/me/paths/:slug', ({ params }) => learning.pathProgress(params['slug'] ?? '')),
+
+  // Assessment (Phase 4)
+  route('GET', '/me/courses/:slug/quizzes/:itemId', ({ params }) =>
+    assessment.quizMeta(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('POST', '/me/courses/:slug/quizzes/:itemId/attempts', ({ params }) =>
+    assessment.startAttempt(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('GET', '/me/attempts/:attemptId', ({ params }) =>
+    assessment.activeAttempt(params['attemptId'] ?? ''),
+  ),
+  route('PATCH', '/me/attempts/:attemptId/answers', ({ params, body }) =>
+    assessment.saveAnswer(
+      params['attemptId'] ?? '',
+      body as { questionId: string; value?: never; flagged?: boolean },
+    ),
+  ),
+  route('POST', '/me/attempts/:attemptId/submit', ({ params }) =>
+    assessment.submitAttempt(params['attemptId'] ?? ''),
+  ),
+  route('GET', '/me/attempts/:attemptId/result', ({ params }) =>
+    assessment.attemptResult(params['attemptId'] ?? ''),
+  ),
+
+  route('GET', '/me/assignments', () => assessment.myAssignments()),
+  route('GET', '/me/courses/:slug/assignments/:itemId', ({ params }) =>
+    assessment.assignmentView(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('POST', '/me/assignments/:assignmentId/submissions', ({ params, body }) =>
+    assessment.submitAssignment(params['assignmentId'] ?? '', body as never),
+  ),
+
+  route('GET', '/me/courses/:slug/labs/:itemId', ({ params }) =>
+    assessment.labView(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/me/labs/:labId/checklist', ({ params, body }) => {
+    const payload = body as { checklistItemId: string; checked: boolean }
+    return assessment.setLabChecklistItem(
+      params['labId'] ?? '',
+      payload.checklistItemId,
+      payload.checked,
+    )
+  }),
+  route('POST', '/me/labs/:labId/hints', ({ params, body }) =>
+    assessment.revealLabHint(params['labId'] ?? '', (body as { stepId: string }).stepId),
+  ),
+  route('POST', '/me/labs/:labId/submissions', ({ params, body }) =>
+    assessment.submitLab(params['labId'] ?? '', body as never),
+  ),
+
+  route('GET', '/challenges', ({ query }) =>
+    assessment.listChallenges({
+      ...(query['q'] ? { q: query['q'] } : {}),
+      ...(query['technology'] ? { technology: query['technology'] } : {}),
+      ...(query['difficulty'] ? { difficulty: query['difficulty'] as never } : {}),
+      ...(query['completion'] ? { completion: query['completion'] as never } : {}),
+    }),
+  ),
+  route('GET', '/challenges/technologies', () => assessment.challengeTechnologies()),
+  route('GET', '/challenges/featured', () => assessment.featuredChallenges()),
+  route('GET', '/challenges/:slug', ({ params }) => assessment.getChallenge(params['slug'] ?? '')),
+  route('POST', '/challenges/:challengeId/submissions', ({ params, body }) =>
+    assessment.submitChallenge(params['challengeId'] ?? '', body as never),
+  ),
+
+  route('GET', '/me/notifications', () => assessment.listNotifications()),
+  route('PATCH', '/me/notifications/:id', ({ params, body }) =>
+    assessment.markNotificationRead(params['id'] ?? '', (body as { read: boolean }).read),
+  ),
+  route('POST', '/me/notifications/read-all', () => assessment.markAllNotificationsRead()),
 
   // Catalogue
   route('GET', '/courses', ({ query }) =>

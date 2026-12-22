@@ -130,7 +130,8 @@ describe('the learning workspace (FR-407, FR-408, journey J7)', () => {
     // The module 4 assignment: module 3 still has mandatory items outstanding.
     renderApp(<AppRoutes />, { route: '/learn/javascript-programming/assignment/i-js-14' })
 
-    expect(await screen.findByText(/this item is locked/i, {}, slow)).toBeInTheDocument()
+    // The lock is enforced by the service, not only by the curriculum page (BR-026).
+    expect(await screen.findByRole("alert", {}, slow)).toHaveTextContent(/to unlock this module/i)
   })
 
   it('refuses to open a course the member is not enrolled in', async () => {

@@ -98,6 +98,36 @@ const OnboardingPage = lazy(async () => ({
   default: (await import('@/features/onboarding/pages/onboarding-page')).OnboardingPage,
 }))
 
+const AssignmentsListPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/assignment-pages')).AssignmentsListPage,
+}))
+const AssignmentDetailPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/assignment-pages')).AssignmentDetailPage,
+}))
+const LabPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/lab-page')).LabPage,
+}))
+const QuizInstructionsPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/quiz-pages')).QuizInstructionsPage,
+}))
+const QuizAttemptPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/quiz-pages')).QuizAttemptPage,
+}))
+const QuizResultPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/quiz-pages')).QuizResultPage,
+}))
+const ChallengesPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/challenge-pages')).ChallengesPage,
+}))
+const ChallengeDetailPage = lazy(async () => ({
+  default: (await import('@/features/assessment/pages/challenge-pages')).ChallengeDetailPage,
+}))
+const ProgressPage = lazy(async () => ({
+  default: (await import('@/features/progress/pages/progress-page')).ProgressPage,
+}))
+const NotificationsPage = lazy(async () => ({
+  default: (await import('@/features/notifications/pages/notifications-page')).NotificationsPage,
+}))
 const MyCoursesPage = lazy(async () => ({
   default: (await import('@/features/learning/pages/my-courses-page')).MyCoursesPage,
 }))
@@ -143,14 +173,12 @@ function Workspace_({
   sections,
   workspace,
   crumbs,
-  unreadCount,
   showMobileNav,
   children,
 }: {
   sections: NavSection[]
   workspace: Workspace
   crumbs: Crumb[]
-  unreadCount?: number
   showMobileNav?: boolean
   children: ReactNode
 }) {
@@ -175,7 +203,6 @@ function Workspace_({
         role: roleLabel[roleForWorkspace],
       }}
       crumbs={crumbs}
-      {...(unreadCount === undefined ? {} : { unreadCount })}
       {...(showMobileNav === undefined ? {} : { showMobileNav })}
     >
       <Loading>{children}</Loading>
@@ -397,12 +424,7 @@ export function AppRoutes() {
         path="/app"
         element={
           <Member>
-            <Workspace_
-              sections={studentNav}
-              workspace="student"
-              crumbs={[{ label: 'Dashboard' }]}
-              unreadCount={3}
-            >
+            <Workspace_ sections={studentNav} workspace="student" crumbs={[{ label: 'Dashboard' }]}>
               <StudentDashboard />
             </Workspace_>
           </Member>
@@ -505,6 +527,80 @@ export function AppRoutes() {
         }
       />
       <Route
+        path="/app/assignments"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Assignments' }]}
+            >
+              <AssignmentsListPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/challenges"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Challenges' }]}
+            >
+              <ChallengesPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/challenges/:slug"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[
+                { label: 'Dashboard', to: '/app' },
+                { label: 'Challenges', to: '/app/challenges' },
+                { label: 'Challenge' },
+              ]}
+            >
+              <ChallengeDetailPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/progress"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'My progress' }]}
+            >
+              <ProgressPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
+        path="/app/notifications"
+        element={
+          <Member>
+            <Workspace_
+              sections={studentNav}
+              workspace="student"
+              crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Notifications' }]}
+            >
+              <NotificationsPage />
+            </Workspace_>
+          </Member>
+        }
+      />
+      <Route
         path="/app/*"
         element={
           <Member>
@@ -534,7 +630,6 @@ export function AppRoutes() {
                 sections={instructorNav}
                 workspace="instructor"
                 crumbs={[{ label: 'Teaching' }]}
-                unreadCount={14}
                 showMobileNav={false}
               >
                 <InstructorDashboard />
@@ -576,7 +671,6 @@ export function AppRoutes() {
                 sections={adminNav}
                 workspace="admin"
                 crumbs={[{ label: 'Administration' }]}
-                unreadCount={9}
                 showMobileNav={false}
               >
                 <AdminDashboard />
@@ -609,6 +703,56 @@ export function AppRoutes() {
       />
 
       {/* Learning workspace — its own layout (ADR-005) */}
+      <Route
+        path="/learn/:courseSlug/assignment/:itemId"
+        element={
+          <Member>
+            <Loading>
+              <AssignmentDetailPage />
+            </Loading>
+          </Member>
+        }
+      />
+      <Route
+        path="/learn/:courseSlug/lab/:itemId"
+        element={
+          <Member>
+            <Loading>
+              <LabPage />
+            </Loading>
+          </Member>
+        }
+      />
+      <Route
+        path="/learn/:courseSlug/quiz/:itemId"
+        element={
+          <Member>
+            <Loading>
+              <QuizInstructionsPage />
+            </Loading>
+          </Member>
+        }
+      />
+      <Route
+        path="/learn/:courseSlug/quiz/:itemId/attempt/:attemptId"
+        element={
+          <Member>
+            <Loading>
+              <QuizAttemptPage />
+            </Loading>
+          </Member>
+        }
+      />
+      <Route
+        path="/learn/:courseSlug/quiz/:itemId/result/:attemptId"
+        element={
+          <Member>
+            <Loading>
+              <QuizResultPage />
+            </Loading>
+          </Member>
+        }
+      />
       <Route
         path="/learn/:courseSlug/:itemType/:itemId"
         element={

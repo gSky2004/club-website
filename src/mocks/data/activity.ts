@@ -6,7 +6,7 @@
  * it is computed from these records (BR-030).
  */
 
-import type { Announcement, Enrolment, ItemCompletion, Submission } from '@/types/learning'
+import type { Announcement, Enrolment, ItemCompletion } from '@/types/learning'
 
 const DAY = 86_400_000
 
@@ -113,37 +113,6 @@ export const seedDueDates: Record<string, string> = {
   'i-js-14': daysAhead(4),
   'i-js-11': daysAhead(6),
 }
-
-export const seedSubmissions: Submission[] = [
-  {
-    id: 's-1',
-    userId: STUDENT,
-    courseSlug: 'html-css-fundamentals',
-    itemId: 'i-html-9',
-    itemTitle: 'Lab 2: semantic markup audit',
-    submittedAt: daysAgo(6, 21, 10),
-    status: 'changes_requested',
-    feedback:
-      'Four of the headings still skip a level — h2 straight to h4 in the services section. Fix the outline and resubmit; everything else is ready.',
-    reviewerName: 'Baraka Mushi',
-    reviewedAt: daysAgo(5, 9, 15),
-  },
-  {
-    id: 's-2',
-    userId: STUDENT,
-    courseSlug: 'javascript-programming',
-    itemId: 'i-js-6',
-    itemTitle: 'Lab 2: transforming a dataset',
-    submittedAt: daysAgo(6, 20, 0),
-    status: 'graded',
-    score: 82,
-    maxScore: 100,
-    feedback:
-      'Clean separation between loading the data and transforming it. Handle the empty-array case before you call this finished — reduce with no initial value throws.',
-    reviewerName: 'Baraka Mushi',
-    reviewedAt: daysAgo(2, 11, 30),
-  },
-]
 
 export const seedAnnouncements: Announcement[] = [
   {

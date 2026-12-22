@@ -66,18 +66,18 @@ Status: `todo` · `in-progress` · `done` · `deferred`.
 
 | Id    | Item                                                     | Priority | Requirements    | Status |
 | ----- | -------------------------------------------------------- | -------- | --------------- | ------ |
-| B-401 | Quiz instructions, attempt limits, timer                 | P0       | FR-502 – FR-504 | todo   |
-| B-402 | All seven question types                                 | P0       | FR-501          | todo   |
-| B-403 | Autosave, flagging, navigator, refresh restore           | P0       | FR-505 – FR-507 | todo   |
-| B-404 | Submission confirmation and grading                      | P0       | FR-508 – FR-510 | todo   |
-| B-405 | Results, explanations, revision recommendations, history | P0       | FR-511 – FR-513 | todo   |
-| B-406 | Assignment list, detail, rubric                          | P0       | FR-601, FR-602  | todo   |
-| B-407 | Submission forms and status lifecycle                    | P0       | FR-603, FR-604  | todo   |
-| B-408 | Submission history and resubmission                      | P0       | FR-605, FR-606  | todo   |
-| B-409 | Practical labs with persistent checklist and hints       | P0       | FR-701 – FR-705 | todo   |
-| B-410 | Coding challenges: list, filters, detail, submission     | P1       | FR-801 – FR-806 | todo   |
-| B-411 | Progress analytics with charts                           | P1       | FR-902 – FR-905 | todo   |
-| B-412 | Assessment notifications                                 | P1       | FR-1205         | todo   |
+| B-401 | Quiz instructions, attempt limits, timer                 | P0       | FR-502 – FR-504 | done   |
+| B-402 | All seven question types                                 | P0       | FR-501          | done   |
+| B-403 | Autosave, flagging, navigator, refresh restore           | P0       | FR-505 – FR-507 | done   |
+| B-404 | Submission confirmation and grading                      | P0       | FR-508 – FR-510 | done   |
+| B-405 | Results, explanations, revision recommendations, history | P0       | FR-511 – FR-513 | done   |
+| B-406 | Assignment list, detail, rubric                          | P0       | FR-601, FR-602  | done   |
+| B-407 | Submission forms and status lifecycle                    | P0       | FR-603, FR-604  | done   |
+| B-408 | Submission history and resubmission                      | P0       | FR-605, FR-606  | done   |
+| B-409 | Practical labs with persistent checklist and hints       | P0       | FR-701 – FR-705 | done   |
+| B-410 | Coding challenges: list, filters, detail, submission     | P1       | FR-801 – FR-806 | done   |
+| B-411 | Progress analytics with charts                           | P1       | FR-902 – FR-905 | done   |
+| B-412 | Assessment notifications                                 | P1       | FR-1205         | done   |
 
 ## Phase 5 — Instructor workspace
 

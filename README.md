@@ -4,13 +4,15 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 3 — the student learning experience is complete.**
-> A member can enrol, work through a course, complete items, leave and resume, with
-> progress computed from what they have actually done. JavaScript Programming is authored
-> end to end. Quizzes, labs and assignments arrive in Phase 4.
+> **Status: Phase 4 — assessments and practice are complete.**
+> Quizzes with all seven question types, timed attempts that survive a refresh, results
+> with explanations and revision links, assignments with rubrics and versioned
+> resubmission, practical labs, coding challenges, progress analytics and notifications.
+> Marking by an instructor is Phase 5.
 >
-> **Nothing here authenticates anybody.** The mock service verifies no credential and the
-> route guards shape the interface only; enforcement is a backend obligation, listed in
+> **Nothing here authenticates anybody, and nothing here is a real assessment.** The mock
+> service verifies no credential, and grading in the browser is for the demonstration only:
+> the server must grade again and own the timer. Both are listed in
 > [`docs/api-contracts.md`](docs/api-contracts.md) §6.
 
 ---
@@ -34,6 +36,9 @@ Planned backend, not yet built: Node.js · Express · TypeScript · PostgreSQL �
 With `npm run dev`, a development-only panel sits in the bottom-left corner. It switches
 between demonstration accounts, simulates a slow or failing connection so loading and error
 states can be seen on demand, and resets the demo data.
+
+Try a quiz: open `/learn/javascript-programming/quiz/i-js-12?demo=u-student-active`, answer a
+question, refresh the page, and watch the answer and the clock survive.
 
 Try the learning journey: open `/learn/javascript-programming/lesson/i-js-8?demo=u-student-active`,
 mark it complete, then look at the course page, My Courses and the dashboard — the figure is

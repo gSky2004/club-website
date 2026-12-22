@@ -45,4 +45,20 @@ panel. It is absent from a production build.
 | Path roadmap       | `path-roadmap-desktop-light.png`       | `path-roadmap-mobile-light.png`       | —                                     |
 | Learning workspace | `learning-workspace-desktop-light.png` | `learning-workspace-mobile-light.png` | `learning-workspace-desktop-dark.png` |
 
+## Phase 4 screens
+
+`npx playwright test e2e/phase4-previews.spec.ts`
+
+| Screen             | Desktop                                | Mobile                                |
+| ------------------ | -------------------------------------- | ------------------------------------- |
+| Quiz instructions  | `quiz-instructions-desktop-light.png`  | `quiz-instructions-mobile-light.png`  |
+| Quiz attempt       | `quiz-attempt-desktop-light.png`       | —                                     |
+| Quiz result        | `quiz-result-desktop-light.png`        | —                                     |
+| Assignment         | `assignment-desktop-light.png`         | `assignment-mobile-light.png`         |
+| Practical lab      | `lab-desktop-light.png`                | `lab-mobile-light.png`                |
+| Challenges         | `challenges-desktop-light.png`         | `challenges-mobile-light.png`         |
+| Challenge detail   | `challenge-detail-desktop-light.png`   | `challenge-detail-mobile-light.png`   |
+| Progress analytics | `progress-analytics-desktop-light.png` | `progress-analytics-mobile-light.png` |
+| Notifications      | `notifications-desktop-light.png`      | `notifications-mobile-light.png`      |
+
 All content shown is fictional demonstration data.

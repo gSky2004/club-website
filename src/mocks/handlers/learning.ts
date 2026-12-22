@@ -16,6 +16,7 @@ import { ApiError } from '@/services/api/error'
 import type { Course, CourseModule, CurriculumItemType } from '@/types/catalogue'
 import type {
   CourseProgress,
+  FeedbackItem,
   DashboardPayload,
   EnrolledCourse,
   Enrolment,
@@ -563,10 +564,31 @@ export function dashboard(): DashboardPayload {
     )
     .sort((a, b) => a.dueAt.localeCompare(b.dueAt))
 
-  const feedback = db()
-    .submissions.filter((submission) => submission.userId === user.id && submission.reviewedAt)
+  // Feedback is projected from the submissions themselves, so there is one source of truth.
+  const feedback: FeedbackItem[] = db()
+    .assignmentSubmissions.filter(
+      (submission) => submission.userId === user.id && submission.reviewedAt,
+    )
     .sort((a, b) => (b.reviewedAt ?? '').localeCompare(a.reviewedAt ?? ''))
     .slice(0, 3)
+    .map((submission) => {
+      const assignment = db().assignments.find((item) => item.id === submission.assignmentId)
+      const lab = db().labs.find((item) => item.id === submission.assignmentId)
+      const source = assignment ?? lab
+
+      return {
+        id: submission.id,
+        courseSlug: source?.courseSlug ?? '',
+        itemId: source?.itemId ?? '',
+        itemTitle: source?.title ?? 'Submitted work',
+        status: submission.status as FeedbackItem['status'],
+        ...(submission.score === undefined ? {} : { score: submission.score }),
+        ...(assignment ? { maxScore: assignment.maxScore } : { maxScore: 100 }),
+        ...(submission.feedback ? { feedback: submission.feedback } : {}),
+        ...(submission.reviewerName ? { reviewerName: submission.reviewerName } : {}),
+        ...(submission.reviewedAt ? { reviewedAt: submission.reviewedAt } : {}),
+      }
+    })
 
   const enrolledSlugs = new Set(courses.map((course) => course.slug))
   const announcements = db()
@@ -601,7 +623,7 @@ export function dashboard(): DashboardPayload {
         (completion) => completion.type === 'quiz' && completion.passed !== false,
       ).length,
       labsComplete: allCompletions.filter((completion) => completion.type === 'lab').length,
-      awaitingReview: db().submissions.filter(
+      awaitingReview: db().assignmentSubmissions.filter(
         (submission) =>
           submission.userId === user.id &&
           (submission.status === 'submitted' || submission.status === 'under_review'),
@@ -639,4 +661,148 @@ function buildWeeklyActivity(userId: string): Array<{ day: string; minutes: numb
   }
 
   return labels.map((day) => ({ day, minutes: minutesByDay.get(day) ?? 0 }))
+}
+
+// --- Progress analytics (FR-901 to FR-909) -----------------------------------
+
+export interface ProgressAnalytics {
+  overall: number
+  itemsCompleted: number
+  itemsTotal: number
+  courses: Array<{
+    slug: string
+    title: string
+    overall: number
+    complete: boolean
+    components: CourseProgress['components']
+    mandatoryOutstanding: number
+  }>
+  bySkill: Array<{ skill: string; completed: number; total: number; percent: number }>
+  assessments: {
+    quizzesPassed: number
+    quizzesAttempted: number
+    averageQuizScore: number | null
+    labsComplete: number
+    assignmentsSubmitted: number
+    assignmentsGraded: number
+    averageAssignmentScore: number | null
+    awaitingReview: number
+  }
+  weeklyActivity: Array<{ day: string; minutes: number }>
+  calendar: Array<{ date: string; items: number }>
+  streak: { current: number; longest: number }
+}
+
+export function progressAnalytics(): ProgressAnalytics {
+  const user = requireMember()
+  const courses = myCourses()
+  const completions = db().completions.filter((completion) => completion.userId === user.id)
+
+  const itemsCompleted = courses.reduce((sum, course) => sum + course.progress.itemsCompleted, 0)
+  const itemsTotal = courses.reduce((sum, course) => sum + course.progress.itemsTotal, 0)
+
+  // Skill performance groups courses by their category (FR-904).
+  const skillTotals = new Map<string, { completed: number; total: number }>()
+  for (const course of courses) {
+    const bucket = skillTotals.get(course.category) ?? { completed: 0, total: 0 }
+    bucket.completed += course.progress.itemsCompleted
+    bucket.total += course.progress.itemsTotal
+    skillTotals.set(course.category, bucket)
+  }
+
+  const attempts = db().attempts.filter(
+    (attempt) => attempt.userId === user.id && attempt.status !== 'in_progress',
+  )
+  const quizScores = attempts
+    .map((attempt) =>
+      attempt.totalMarks && attempt.provisionalScore !== undefined
+        ? (attempt.provisionalScore / attempt.totalMarks) * 100
+        : null,
+    )
+    .filter((score): score is number => score !== null)
+
+  const submissions = db().assignmentSubmissions.filter(
+    (submission) => submission.userId === user.id,
+  )
+  const graded = submissions.filter((submission) => submission.score !== undefined)
+
+  // Streak: consecutive days, counting back from today, with at least one completion.
+  const days = new Set(
+    completions.map((completion) => new Date(completion.completedAt).toDateString()),
+  )
+  let current = 0
+  const cursor = new Date()
+  while (days.has(cursor.toDateString())) {
+    current += 1
+    cursor.setDate(cursor.getDate() - 1)
+  }
+
+  const sortedDays = [...days].map((day) => new Date(day).getTime()).sort((a, b) => a - b)
+  let longest = sortedDays.length > 0 ? 1 : 0
+  let run = longest
+  for (let index = 1; index < sortedDays.length; index += 1) {
+    const gap = (sortedDays[index] as number) - (sortedDays[index - 1] as number)
+    run = gap <= 86_400_000 * 1.5 ? run + 1 : 1
+    longest = Math.max(longest, run)
+  }
+
+  // Last 28 days of activity, for the calendar (FR-905).
+  const calendar: Array<{ date: string; items: number }> = []
+  for (let offset = 27; offset >= 0; offset -= 1) {
+    const date = new Date()
+    date.setHours(0, 0, 0, 0)
+    date.setDate(date.getDate() - offset)
+    const key = date.toDateString()
+    calendar.push({
+      date: date.toISOString(),
+      items: completions.filter(
+        (completion) => new Date(completion.completedAt).toDateString() === key,
+      ).length,
+    })
+  }
+
+  return {
+    overall: itemsTotal === 0 ? 0 : Math.round((itemsCompleted / itemsTotal) * 1000) / 10,
+    itemsCompleted,
+    itemsTotal,
+    courses: courses.map((course) => ({
+      slug: course.slug,
+      title: course.title,
+      overall: course.progress.overall,
+      complete: course.progress.complete,
+      components: course.progress.components,
+      mandatoryOutstanding: course.progress.mandatoryOutstanding.length,
+    })),
+    bySkill: [...skillTotals.entries()].map(([skill, bucket]) => ({
+      skill,
+      completed: bucket.completed,
+      total: bucket.total,
+      percent: bucket.total === 0 ? 0 : Math.round((bucket.completed / bucket.total) * 1000) / 10,
+    })),
+    assessments: {
+      quizzesPassed: attempts.filter((attempt) => attempt.passed).length,
+      quizzesAttempted: attempts.length,
+      averageQuizScore:
+        quizScores.length === 0
+          ? null
+          : Math.round((quizScores.reduce((a, b) => a + b, 0) / quizScores.length) * 10) / 10,
+      labsComplete: completions.filter((completion) => completion.type === 'lab').length,
+      assignmentsSubmitted: submissions.length,
+      assignmentsGraded: graded.length,
+      averageAssignmentScore:
+        graded.length === 0
+          ? null
+          : Math.round(
+              (graded.reduce((sum, submission) => sum + (submission.score ?? 0), 0) /
+                graded.length) *
+                10,
+            ) / 10,
+      awaitingReview: submissions.filter(
+        (submission) => submission.status === 'submitted' || submission.status === 'under_review',
+      ).length,
+    },
+    weeklyActivity: buildWeeklyActivity(user.id),
+    calendar,
+    streak: { current, longest },
+  }
 }

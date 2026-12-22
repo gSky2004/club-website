@@ -160,18 +160,13 @@ export interface LearningPathProgress {
   finalProjectUnlocked: boolean
 }
 
-/**
- * A graded submission. Phase 3 reads these to show feedback on the dashboard; creating and
- * resubmitting them is Phase 4.
- */
-export interface Submission {
+/** A reviewed submission as the dashboard shows it: a projection, not a stored record. */
+export interface FeedbackItem {
   id: string
-  userId: string
   courseSlug: string
   itemId: string
   itemTitle: string
-  submittedAt: string
-  status: 'submitted' | 'under_review' | 'changes_requested' | 'approved' | 'graded'
+  status: 'changes_requested' | 'approved' | 'graded'
   score?: number
   maxScore?: number
   feedback?: string
@@ -209,7 +204,7 @@ export interface DashboardPayload {
     dueAt: string
     state: 'overdue' | 'due-soon' | 'upcoming'
   }>
-  feedback: Submission[]
+  feedback: FeedbackItem[]
   announcements: Announcement[]
   activity: Array<{ day: string; minutes: number }>
   totals: {

@@ -1,11 +1,11 @@
 import {
   BarChart3,
+  Bell,
   BookOpen,
   CalendarDays,
   ClipboardCheck,
   ClipboardList,
   FileCheck2,
-  FlaskConical,
   Folder,
   GraduationCap,
   LayoutDashboard,
@@ -50,7 +50,6 @@ export const studentNav: NavSection[] = [
     label: 'Practice',
     items: [
       { label: 'Assignments', to: '/app/assignments', icon: ClipboardList },
-      { label: 'Practical labs', to: '/app/labs', icon: FlaskConical },
       { label: 'Challenges', to: '/app/challenges', icon: Swords },
     ],
   },
@@ -58,6 +57,7 @@ export const studentNav: NavSection[] = [
     label: 'Progress',
     items: [
       { label: 'My progress', to: '/app/progress', icon: BarChart3 },
+      { label: 'Notifications', to: '/app/notifications', icon: Bell },
       { label: 'Projects', to: '/app/projects', icon: Folder, comingSoon: true },
       { label: 'Certificates', to: '/app/certificates', icon: GraduationCap, comingSoon: true },
     ],

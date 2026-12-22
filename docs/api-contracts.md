@@ -229,9 +229,11 @@ Frontend checks are user-experience only (BR-017, NFR-011). The backend **must**
 2. **Membership status** — only `active` members reach learning content (BR-001, BR-020).
 3. **Every row of the permission matrix** in `docs/information-architecture.md` §3, including
    `assigned`-scoped instructor permissions and `own`-scoped record access.
-4. **Prerequisites** on enrolment and module unlock (BR-021, BR-026).
-5. **Quiz integrity** — never send correct answers before submission; authoritative server-side
-   timer; attempt-limit enforcement; server-side grading (BR-040 – BR-046).
+4. **Prerequisites** on enrolment and module unlock, applied to every item endpoint and not
+   only to the pages that list them (BR-021, BR-026, ADR-021).
+5. **Quiz integrity** — never send correct answers before submission (ADR-019); authoritative
+   server-side timer, which the browser only displays; attempt-limit enforcement; server-side
+   grading, treating any score sent by the client as untrusted (BR-040 – BR-046).
 6. **Deadlines** evaluated server-side in Africa/Dar_es_Salaam (BR-051, BR-101).
 7. **Submission immutability** — prior versions and their feedback cannot be altered (BR-052, BR-057).
 8. **Grading authority** — only the assigned instructor or an administrator (BR-054).

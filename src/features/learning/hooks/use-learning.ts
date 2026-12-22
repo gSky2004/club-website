@@ -56,6 +56,13 @@ function invalidateProgress(queryClient: ReturnType<typeof useQueryClient>) {
   void queryClient.invalidateQueries({ queryKey: queryKeys.courses.all })
 }
 
+export function useProgressAnalytics() {
+  return useQuery({
+    queryKey: queryKeys.learning.analytics,
+    queryFn: () => learningService.progressAnalytics(),
+  })
+}
+
 export function useEnrol() {
   const queryClient = useQueryClient()
 

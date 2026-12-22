@@ -36,7 +36,26 @@ export const queryKeys = {
     course: (slug: string) => ['learning', 'course', slug] as const,
     item: (slug: string, itemId: string) => ['learning', 'item', slug, itemId] as const,
     path: (slug: string) => ['learning', 'path', slug] as const,
+    analytics: ['learning', 'analytics'] as const,
   },
+
+  assessment: {
+    all: ['assessment'] as const,
+    quiz: (courseSlug: string, itemId: string) =>
+      ['assessment', 'quiz', courseSlug, itemId] as const,
+    attempt: (attemptId: string) => ['assessment', 'attempt', attemptId] as const,
+    attemptResult: (attemptId: string) => ['assessment', 'attempt-result', attemptId] as const,
+    assignments: ['assessment', 'assignments'] as const,
+    assignment: (courseSlug: string, itemId: string) =>
+      ['assessment', 'assignment', courseSlug, itemId] as const,
+    lab: (courseSlug: string, itemId: string) => ['assessment', 'lab', courseSlug, itemId] as const,
+    challenges: (query: unknown) => ['assessment', 'challenges', query] as const,
+    challengeTechnologies: ['assessment', 'challenge-technologies'] as const,
+    featuredChallenges: ['assessment', 'featured-challenges'] as const,
+    challenge: (slug: string) => ['assessment', 'challenge', slug] as const,
+  },
+
+  notifications: ['notifications'] as const,
 
   projects: {
     all: ['projects'] as const,

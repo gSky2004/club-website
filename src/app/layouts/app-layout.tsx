@@ -15,7 +15,6 @@ export function AppLayout({
   workspace,
   user,
   crumbs,
-  unreadCount,
   showMobileNav = true,
   children,
 }: {
@@ -23,7 +22,6 @@ export function AppLayout({
   workspace: Workspace
   user: { fullName: string; role: string }
   crumbs: Crumb[]
-  unreadCount?: number
   showMobileNav?: boolean
   children: ReactNode
 }) {
@@ -45,13 +43,7 @@ export function AppLayout({
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <TopBar
-          crumbs={crumbs}
-          sections={sections}
-          workspace={workspace}
-          user={user}
-          {...(unreadCount === undefined ? {} : { unreadCount })}
-        />
+        <TopBar crumbs={crumbs} sections={sections} workspace={workspace} user={user} />
 
         <main id="main" className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-[var(--width-app)]">{children}</div>

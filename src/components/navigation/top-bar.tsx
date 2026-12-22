@@ -10,6 +10,7 @@ import { Avatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { useAuth } from '@/features/auth/auth-context'
+import { useNotifications } from '@/features/assessment/hooks/use-assessment'
 import { cn } from '@/lib/cn'
 
 export interface Crumb {
@@ -99,16 +100,17 @@ export function TopBar({
   sections,
   workspace,
   user,
-  unreadCount = 0,
 }: {
   crumbs: Crumb[]
   sections: NavSection[]
   workspace: Workspace
   user: { fullName: string; role: string }
-  unreadCount?: number
 }) {
   const location = useLocation()
-  const { signOut } = useAuth()
+  const { signOut, isActiveMember } = useAuth()
+  // Only an approved member has notifications to fetch.
+  const notifications = useNotifications()
+  const unreadCount = isActiveMember ? (notifications.data?.unread ?? 0) : 0
 
   return (
     <header className="border-line bg-surface/95 sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b px-4 backdrop-blur-sm">
@@ -135,6 +137,7 @@ export function TopBar({
         </Button>
 
         <Button
+          asChild
           variant="ghost"
           size="icon"
           aria-label={
@@ -142,15 +145,17 @@ export function TopBar({
           }
           className="relative"
         >
-          <Bell aria-hidden="true" />
-          {unreadCount > 0 && (
-            <span
-              aria-hidden="true"
-              className="bg-danger absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full text-[0.5625rem] font-bold text-white"
-            >
-              {unreadCount > 9 ? '9+' : unreadCount}
-            </span>
-          )}
+          <Link to="/app/notifications">
+            <Bell aria-hidden="true" />
+            {unreadCount > 0 && (
+              <span
+                aria-hidden="true"
+                className="bg-danger absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full text-[0.5625rem] font-bold text-white"
+              >
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
+          </Link>
         </Button>
 
         <ThemeToggle />

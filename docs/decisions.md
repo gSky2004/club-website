@@ -6,6 +6,63 @@ instruction from the Technical Lead.
 
 ---
 
+## ADR-021 — Assessment items obey the curriculum lock in the service, not only on the page
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`quizMeta`, `startAttempt`, `assignmentView` and `labView` all run the curriculum unlock
+rules before returning anything.
+
+**Why:** A failing test found this. The course page renders a locked assignment as locked,
+but typing its URL went straight to the assignment — the lock lived only in the component
+that drew the list. The rule belongs with the data, not with one view of it.
+
+**Consequence:** Opening a locked item returns 403 with the reason the learner can act on,
+which the page shows as an error state. The same check is listed as a backend obligation.
+
+---
+
+## ADR-020 — A submission carries the answers it is submitting
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+`POST /me/attempts/:id/submit` takes the learner's current answers and flags, and the
+handler merges them before grading.
+
+**Why:** Autosave is fire-and-forget. Submitting immediately after answering the last
+question raced the save for that answer, and the attempt was graded without it — a quiz
+that should have scored 100% came out at 62%. It reproduced about one run in three under
+load, which is exactly how a learner would meet it: rarely, unfairly, and with no way to
+prove it.
+
+Making the submission self-contained removes the race rather than narrowing it. Autosave
+stays, because it is what protects a refresh or a crash mid-attempt.
+
+**Consequence:** The real backend must merge the same way. Recorded in
+`docs/api-contracts.md` §4.1.
+
+---
+
+## ADR-019 — The answer key never reaches the browser
+
+**Date:** 2026-12-22 · **Status:** Accepted
+
+Questions are passed through `deliverQuestion` before delivery, which strips the correct
+option, the accepted answers, the model answer, the explanation, and the right-hand side of
+matching pairs.
+
+**Why:** A quiz whose answers sit in the page source is not an assessment. The mock service
+strips them so the interface is built against the shape the real API must send, and so that
+a reviewer opening dev tools during a demonstration sees nothing they should not.
+
+Grading runs in the browser for the demonstration, and that is explicitly not security: the
+server must grade again on submit. Both points are listed in `docs/api-contracts.md` §6.5.
+
+**Consequence:** `DeliveredQuestion` is a separate type from `Question`, so leaving a key in
+by accident is a type error rather than a silent leak.
+
+---
+
 ## ADR-018 — State that belongs to one item is remounted, not synchronised
 
 **Date:** 2026-12-22 · **Status:** Accepted

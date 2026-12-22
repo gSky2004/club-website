@@ -9,7 +9,7 @@ import type {
   LearnerModule,
   LearningPathProgress,
 } from '@/types/learning'
-import type { LearnerCourseView, LessonView } from '@/mocks/handlers/learning'
+import type { LearnerCourseView, LessonView, ProgressAnalytics } from '@/mocks/handlers/learning'
 
 export const learningService = {
   dashboard: () => api.get<DashboardPayload>('/me/dashboard'),
@@ -45,6 +45,8 @@ export const learningService = {
     api.post<{ reported: true }>(`/me/courses/${courseSlug}/items/${itemId}/issues`, {
       description,
     }),
+
+  progressAnalytics: () => api.get<ProgressAnalytics>('/me/progress'),
 
   pathProgress: (slug: string) => api.get<LearningPathProgress>(`/me/paths/${slug}`),
 }
