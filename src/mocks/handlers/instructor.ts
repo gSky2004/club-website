@@ -23,6 +23,7 @@ import {
 import { computeCourseProgress } from '@/features/progress/lib/progress'
 import { db, findUserById, nextId, persist } from '@/mocks/db'
 import {
+  logActivity,
   notFound,
   notify,
   recordCompletion,
@@ -176,7 +177,7 @@ function contentState(
 }
 
 /** The publish checklist (BR-073). An empty list means the course is ready. */
-function publishBlockers(course: Course): string[] {
+export function publishBlockersFor(course: Course): string[] {
   const blockers: string[] = []
   const modules = modulesOf(course.slug)
 
@@ -572,7 +573,7 @@ export function courseBuilder(slug: string): CourseBuilderView {
     prerequisiteOptions: db()
       .courses.filter((candidate) => candidate.slug !== slug && candidate.status === 'published')
       .map((candidate) => ({ slug: candidate.slug, title: candidate.title })),
-    publishBlockers: publishBlockers(course),
+    publishBlockers: publishBlockersFor(course),
   }
 }
 
@@ -602,9 +603,10 @@ export function setPublication(
   published: boolean,
 ): { status: Course['status']; blockers: string[] } {
   const course = requireCourseOwner('course.publish', slug)
+  const user = requireMember()
 
   if (published) {
-    const blockers = publishBlockers(course)
+    const blockers = publishBlockersFor(course)
     if (blockers.length > 0) {
       throw new ApiError({
         status: 422,
@@ -615,6 +617,7 @@ export function setPublication(
     }
     course.status = 'published'
     touch(course)
+    logActivity(user, 'course.published', 'course', course.slug, `published ${course.title}`)
     persist()
 
     // Everyone on a path that contains this course hears about it (FR-1205).
@@ -634,8 +637,9 @@ export function setPublication(
 
   course.status = 'draft'
   touch(course)
+  logActivity(user, 'course.unpublished', 'course', course.slug, `moved ${course.title} to draft`)
   persist()
-  return { status: course.status, blockers: publishBlockers(course) }
+  return { status: course.status, blockers: publishBlockersFor(course) }
 }
 
 // --- Modules and items ------------------------------------------------------------
@@ -1511,6 +1515,15 @@ export function gradeSubmission(submissionId: string, payload: GradePayload): Su
         : `/learn/${source.courseSlug}/lab/${source.itemId}`,
     )
 
+    logActivity(
+      reviewer,
+      'submission.graded',
+      'submission',
+      submissionId,
+      payload.decision === 'changes_requested'
+        ? `requested changes on ${source.title} for ${findUserById(assignmentSubmission.userId)?.fullName ?? 'a member'}`
+        : `marked ${source.title} for ${findUserById(assignmentSubmission.userId)?.fullName ?? 'a member'}`,
+    )
     persist()
     return submissionReview(submissionId)
   }
@@ -1691,6 +1704,13 @@ export function markAttempt(attemptId: string, payload: AttemptMarkPayload): Att
       })
     }
 
+    logActivity(
+      reviewer,
+      'attempt.marked',
+      'attempt',
+      attempt.id,
+      `marked ${quiz.title} for ${findUserById(attempt.userId)?.fullName ?? 'a member'}`,
+    )
     notify(
       attempt.userId,
       'graded',

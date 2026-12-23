@@ -21,6 +21,7 @@ import {
   seedAttempts,
   seedLabProgress,
 } from '@/mocks/data/practice-activity'
+import { defaultSettings, seedActivity } from '@/mocks/data/platform'
 import { seedQuestionBank } from '@/mocks/data/question-bank'
 import { seedQuizzes } from '@/mocks/data/quizzes'
 import { seedLessons } from '@/mocks/data/lessons'
@@ -33,7 +34,7 @@ import {
   seedChallengeSubmissions,
 } from '@/mocks/data/cohort'
 import { seedCertificates, seedEvents, seedProjects } from '@/mocks/data/community'
-import { seedUsers } from '@/mocks/data/users'
+import { seedApplicants, seedUsers } from '@/mocks/data/users'
 import type {
   CertificateRecord,
   ClubEvent,
@@ -60,12 +61,13 @@ import type {
   Lesson,
   LessonNote,
 } from '@/types/learning'
+import type { ActivityEntry, PlatformSettings } from '@/types/administration'
 import type { QuestionBankEntry } from '@/types/instructor'
 import type { AppNotification } from '@/types/notification'
 import type { User } from '@/types/user'
 
 const STORAGE_KEY = 'dsc.mock.db'
-const STORAGE_VERSION = 6
+const STORAGE_VERSION = 7
 
 export interface MockDatabase {
   version: number
@@ -92,6 +94,9 @@ export interface MockDatabase {
   challengeSubmissions: ChallengeSubmission[]
   /** Reusable questions an instructor has banked (FR-1008). */
   questionBank: QuestionBankEntry[]
+  /** Who did what, for the activity log (FR-1113). */
+  activityLog: ActivityEntry[]
+  settings: PlatformSettings
   notifications: AppNotification[]
   /** Deadlines by curriculum item id. */
   dueDates: Record<string, string>
@@ -120,7 +125,11 @@ export interface MockDatabase {
 function seed(): MockDatabase {
   return {
     version: STORAGE_VERSION,
-    users: [...structuredClone(seedUsers), ...structuredClone(seedCohortUsers)],
+    users: [
+      ...structuredClone(seedUsers),
+      ...structuredClone(seedCohortUsers),
+      ...structuredClone(seedApplicants),
+    ],
     courses: structuredClone(seedCourses),
     modules: structuredClone(seedModules),
     paths: structuredClone(seedPaths),
@@ -146,6 +155,8 @@ function seed(): MockDatabase {
     challengeSubmissions: structuredClone(seedChallengeSubmissions),
     notifications: [],
     questionBank: structuredClone(seedQuestionBank),
+    activityLog: structuredClone(seedActivity),
+    settings: structuredClone(defaultSettings),
     dueDates: structuredClone(seedDueDates),
     currentUserId: null,
     eventRegistrations: [],

@@ -99,7 +99,7 @@ export const adminNav: NavSection[] = [
   {
     label: 'People',
     items: [
-      { label: 'Membership', to: '/admin/membership', icon: ShieldCheck, badge: 9 },
+      { label: 'Membership', to: '/admin/membership', icon: ShieldCheck },
       { label: 'Members', to: '/admin/members', icon: Users },
       { label: 'Instructors', to: '/admin/instructors', icon: GraduationCap },
     ],
@@ -129,6 +129,20 @@ export function withReviewBadge(sections: NavSection[], count: number | undefine
     ...section,
     items: section.items.map((item) =>
       item.to === '/teach/review' ? { ...item, badge: count } : item,
+    ),
+  }))
+}
+
+/** The real number of applications waiting, for the administration nav (B-514). */
+export function withMembershipBadge(
+  sections: NavSection[],
+  count: number | undefined,
+): NavSection[] {
+  if (!count) return sections
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) =>
+      item.to === '/admin/membership' ? { ...item, badge: count } : item,
     ),
   }))
 }

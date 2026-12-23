@@ -9,10 +9,10 @@ import {
   YAxis,
 } from 'recharts'
 
-import type { PreviewCompletionPoint } from '@/mocks/preview/types'
+import type { CompletionPoint } from '@/types/administration'
 
 /** Enrolment against completion over time, with a tabular alternative. */
-export function CompletionChart({ data }: { data: PreviewCompletionPoint[] }) {
+export function CompletionChart({ data }: { data: CompletionPoint[] }) {
   return (
     <figure className="m-0 flex flex-col gap-2">
       <div className="h-56 w-full" aria-hidden="true">
@@ -67,7 +67,7 @@ export function CompletionChart({ data }: { data: PreviewCompletionPoint[] }) {
       </div>
 
       <figcaption className="text-caption text-subtle">
-        Course enrolments and completions, last six months. Sample data.
+        Course enrolments and completions, by month, counted from enrolment and completion records.
       </figcaption>
 
       <div className="sr-only">
