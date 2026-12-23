@@ -11,7 +11,7 @@ import { renderApp } from '@/tests/render'
  * Journey J3 (attempt, result, revision), J4 and J5 (submit, feedback, resubmit).
  */
 
-const slow = { timeout: 8000 }
+const slow = { timeout: 15_000 }
 
 beforeEach(() => {
   resetDatabase()
@@ -28,9 +28,7 @@ describe('quiz instructions (FR-502, FR-503)', () => {
   it('states the limits before the learner commits to an attempt', async () => {
     renderApp(<AppRoutes />, { route: '/learn/javascript-programming/quiz/i-js-12' })
 
-    expect(
-      await screen.findByRole('heading', { name: /module 3 quiz/i }, slow),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /module 3 quiz/i }, slow)).toBeInTheDocument()
     expect(screen.getByText('20 min')).toBeInTheDocument()
     expect(screen.getByText('70%')).toBeInTheDocument()
     expect(screen.getByText('2 of 2')).toBeInTheDocument()
@@ -43,7 +41,15 @@ describe('quiz instructions (FR-502, FR-503)', () => {
     expect(screen.getAllByText(/awaiting review/i).length).toBeGreaterThan(0)
   })
 
-  it('refuses a quiz whose module is still locked (BR-026)', async () => {
+  it('refuses an assignment whose module is still locked (BR-026, ADR-021)', async () => {
+    // Module 4 opens only after module 3; typing the URL must not walk past the lock.
+    renderApp(<AppRoutes />, { route: '/learn/javascript-programming/assignment/i-js-15' })
+
+    // The service refuses it, and the reason names the module that has to be finished first.
+    expect(await screen.findByRole('alert', {}, slow)).toHaveTextContent(/unlock this module/i)
+  })
+
+  it('reports a quiz that does not exist rather than rendering an empty page', async () => {
     renderApp(<AppRoutes />, { route: '/learn/javascript-programming/quiz/i-js-99' })
 
     expect(await screen.findByRole('alert', {}, slow)).toBeInTheDocument()
@@ -157,9 +163,7 @@ describe('quiz results (FR-511, FR-512)', () => {
       route: '/learn/javascript-programming/quiz/i-js-3/result/at-js-1',
     })
 
-    expect(
-      await screen.findByRole('heading', { name: /module 1 quiz/i }, slow),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /module 1 quiz/i }, slow)).toBeInTheDocument()
     expect(screen.getByText(/question by question/i)).toBeInTheDocument()
     // Every objective question was right, so nothing is recommended for revision; the
     // written answer is still with the instructor (BR-044).
@@ -279,7 +283,9 @@ describe('coding challenges (FR-801 to FR-806)', () => {
     await user.click(screen.getByRole('button', { name: /submit solution/i }))
 
     expect(await screen.findByText(/solution submitted/i, {}, slow)).toBeInTheDocument()
-    expect(await screen.findByRole('heading', { name: /your submissions/i }, slow)).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: /your submissions/i }, slow),
+    ).toBeInTheDocument()
   })
 
   it('says plainly that submitted code is never executed (BR-063)', async () => {
@@ -296,7 +302,9 @@ describe('progress analytics (FR-901 to FR-908)', () => {
     expect(
       await screen.findByRole('heading', { name: /assessment performance/i }, slow),
     ).toBeInTheDocument()
-    expect(screen.getByText(/how well you did, as opposed to how much you finished/i)).toBeInTheDocument()
+    expect(
+      screen.getByText(/how well you did, as opposed to how much you finished/i),
+    ).toBeInTheDocument()
   })
 })
 

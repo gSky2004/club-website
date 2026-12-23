@@ -1,5 +1,6 @@
 import {
   Bell,
+  BookOpen,
   CalendarDays,
   CheckCircle2,
   ClipboardList,
@@ -7,6 +8,7 @@ import {
   GraduationCap,
   MessageSquareQuote,
   ShieldCheck,
+  Megaphone,
   Swords,
 } from 'lucide-react'
 
@@ -23,4 +25,6 @@ export const notificationIcon: Record<NotificationKind, typeof Bell> = {
   challenge: Swords,
   course_complete: CheckCircle2,
   event: CalendarDays,
+  announcement: Megaphone,
+  course_published: BookOpen,
 }

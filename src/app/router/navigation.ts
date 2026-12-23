@@ -70,7 +70,7 @@ export const instructorNav: NavSection[] = [
     items: [
       { label: 'Dashboard', to: '/teach', icon: LayoutDashboard },
       { label: 'My courses', to: '/teach/courses', icon: BookOpen },
-      { label: 'Review queue', to: '/teach/review', icon: ClipboardCheck, badge: 14 },
+      { label: 'Review queue', to: '/teach/review', icon: ClipboardCheck },
     ],
   },
   {
@@ -118,6 +118,20 @@ export const adminNav: NavSection[] = [
     items: [{ label: 'Settings', to: '/admin/settings', icon: Settings }],
   },
 ]
+
+/**
+ * Puts the real size of the review queue on the nav item. Phase 4 shipped a hard-coded
+ * number here; a count that is not counted is worse than no count.
+ */
+export function withReviewBadge(sections: NavSection[], count: number | undefined): NavSection[] {
+  if (!count) return sections
+  return sections.map((section) => ({
+    ...section,
+    items: section.items.map((item) =>
+      item.to === '/teach/review' ? { ...item, badge: count } : item,
+    ),
+  }))
+}
 
 export const workspaces: Record<Workspace, { label: string; root: string; nav: NavSection[] }> = {
   student: { label: 'Student', root: '/app', nav: studentNav },

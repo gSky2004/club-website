@@ -41,18 +41,21 @@ goal; an untested branch in progress or grading logic is a defect regardless of 
 
 ## 4. Journey coverage
 
-| Journey                 | Scenario | Playwright spec             | Phase |
-| ----------------------- | -------- | --------------------------- | ----- |
-| J1 Membership           | 1        | `e2e/membership.spec.ts`    | 6     |
-| J2 Learning             | 2        | `e2e/learning.spec.ts`      | 3     |
-| J3 Assessment           | 3        | `e2e/quiz.spec.ts`          | 4     |
-| J4 Assignment           | 4        | `e2e/assignment.spec.ts`    | 5     |
-| J5 Resubmission         | 5        | `e2e/resubmission.spec.ts`  | 5     |
-| J6 Course publishing    | 6        | `e2e/publishing.spec.ts`    | 5     |
-| J7 Progress propagation | 7        | `e2e/progress.spec.ts`      | 4     |
-| J8 Authorisation        | 8        | `e2e/authorisation.spec.ts` | 2     |
-| J9 Mobile learning      | 9        | `e2e/mobile.spec.ts`        | 4     |
-| J10 Failure recovery    | 10       | `e2e/recovery.spec.ts`      | 4     |
+Spec names below are where each journey is actually covered, not the file names planned in
+Phase 0 — related journeys were kept together rather than split one file per journey.
+
+| Journey                 | Scenario | Playwright spec                                        | Phase   |
+| ----------------------- | -------- | ------------------------------------------------------ | ------- |
+| J1 Membership           | 1        | `e2e/authentication.spec.ts` (student half)            | 2, 6    |
+| J2 Learning             | 2        | `e2e/learning.spec.ts`                                 | 3       |
+| J3 Assessment           | 3        | `e2e/assessment.spec.ts`                               | 4       |
+| J4 Assignment           | 4        | `e2e/assessment.spec.ts` + `e2e/instructor.spec.ts`    | 4, 5    |
+| J5 Resubmission         | 5        | `e2e/assessment.spec.ts` + `e2e/instructor.spec.ts`    | 4, 5    |
+| J6 Course publishing    | 6        | `e2e/instructor.spec.ts`                               | 5       |
+| J7 Progress propagation | 7        | `e2e/learning.spec.ts`, `e2e/instructor.spec.ts`       | 3, 4, 5 |
+| J8 Authorisation        | 8        | `e2e/authentication.spec.ts`, `e2e/instructor.spec.ts` | 2, 5    |
+| J9 Mobile learning      | 9        | `e2e/learning.spec.ts`, `e2e/responsive.spec.ts`       | 4       |
+| J10 Failure recovery    | 10       | `src/features/auth/auth-flows.test.tsx`                | 4       |
 
 ## 5. Non-functional checks
 
@@ -75,10 +78,14 @@ including failures:
 ```bash
 npm run typecheck
 npm run lint
+npm run format:check   # added in Phase 5: it had been failing unnoticed
 npm test
 npm run build
-npm run test:e2e      # from the phase that introduces the journey onward
+npm run test:e2e       # from the phase that introduces the journey onward
 ```
+
+The unit suite is run **more than once**. Phase 5 began by finding a test that failed only
+when the machine was loaded; a single green run does not establish that a suite is stable.
 
 Plus manual verification of: responsive layouts at the listed widths, light and dark themes,
 keyboard traversal of new interfaces, loading/empty/error states, and every button and link

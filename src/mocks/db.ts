@@ -21,8 +21,17 @@ import {
   seedAttempts,
   seedLabProgress,
 } from '@/mocks/data/practice-activity'
+import { seedQuestionBank } from '@/mocks/data/question-bank'
 import { seedQuizzes } from '@/mocks/data/quizzes'
 import { seedLessons } from '@/mocks/data/lessons'
+import {
+  seedCohortAttempts,
+  seedCohortCompletions,
+  seedCohortEnrolments,
+  seedCohortSubmissions,
+  seedCohortUsers,
+  seedChallengeSubmissions,
+} from '@/mocks/data/cohort'
 import { seedCertificates, seedEvents, seedProjects } from '@/mocks/data/community'
 import { seedUsers } from '@/mocks/data/users'
 import type {
@@ -51,11 +60,12 @@ import type {
   Lesson,
   LessonNote,
 } from '@/types/learning'
+import type { QuestionBankEntry } from '@/types/instructor'
 import type { AppNotification } from '@/types/notification'
 import type { User } from '@/types/user'
 
 const STORAGE_KEY = 'dsc.mock.db'
-const STORAGE_VERSION = 5
+const STORAGE_VERSION = 6
 
 export interface MockDatabase {
   version: number
@@ -80,6 +90,8 @@ export interface MockDatabase {
   labProgress: LabProgress[]
   challenges: Challenge[]
   challengeSubmissions: ChallengeSubmission[]
+  /** Reusable questions an instructor has banked (FR-1008). */
+  questionBank: QuestionBankEntry[]
   notifications: AppNotification[]
   /** Deadlines by curriculum item id. */
   dueDates: Record<string, string>
@@ -108,7 +120,7 @@ export interface MockDatabase {
 function seed(): MockDatabase {
   return {
     version: STORAGE_VERSION,
-    users: structuredClone(seedUsers),
+    users: [...structuredClone(seedUsers), ...structuredClone(seedCohortUsers)],
     courses: structuredClone(seedCourses),
     modules: structuredClone(seedModules),
     paths: structuredClone(seedPaths),
@@ -116,20 +128,24 @@ function seed(): MockDatabase {
     projects: structuredClone(seedProjects),
     certificates: structuredClone(seedCertificates),
     lessons: structuredClone(seedLessons),
-    enrolments: structuredClone(seedEnrolments),
-    completions: structuredClone(seedCompletions),
+    enrolments: [...structuredClone(seedEnrolments), ...structuredClone(seedCohortEnrolments)],
+    completions: [...structuredClone(seedCompletions), ...structuredClone(seedCohortCompletions)],
     bookmarks: [],
     notes: [],
     announcements: structuredClone(seedAnnouncements),
     quizzes: structuredClone(seedQuizzes),
-    attempts: structuredClone(seedAttempts),
+    attempts: [...structuredClone(seedAttempts), ...structuredClone(seedCohortAttempts)],
     assignments: structuredClone(seedAssignments),
-    assignmentSubmissions: structuredClone(seedAssignmentSubmissions),
+    assignmentSubmissions: [
+      ...structuredClone(seedAssignmentSubmissions),
+      ...structuredClone(seedCohortSubmissions),
+    ],
     labs: structuredClone(seedLabs),
     labProgress: structuredClone(seedLabProgress),
     challenges: structuredClone(seedChallenges),
-    challengeSubmissions: [],
+    challengeSubmissions: structuredClone(seedChallengeSubmissions),
     notifications: [],
+    questionBank: structuredClone(seedQuestionBank),
     dueDates: structuredClone(seedDueDates),
     currentUserId: null,
     eventRegistrations: [],

@@ -7,10 +7,12 @@ import {
   adminNav,
   instructorNav,
   studentNav,
+  withReviewBadge,
   type NavSection,
   type Workspace,
 } from '@/app/router/navigation'
 import { RouteFallback } from '@/components/feedback/route-fallback'
+import { useInstructorDashboard } from '@/features/instructor/hooks/use-instructor'
 import type { Crumb } from '@/components/navigation/top-bar'
 import {
   RedirectIfAuthenticated,
@@ -149,6 +151,45 @@ const StudentDashboard = lazy(async () => ({
 const InstructorDashboard = lazy(async () => ({
   default: (await import('@/features/instructor/pages/instructor-dashboard')).InstructorDashboard,
 }))
+const InstructorCoursesPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/courses-pages')).InstructorCoursesPage,
+}))
+const CourseBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/courses-pages')).CourseBuilderPage,
+}))
+const LessonEditorPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/content-editors')).LessonEditorPage,
+}))
+const AssignmentBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/content-editors')).AssignmentBuilderPage,
+}))
+const LabBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/content-editors')).LabBuilderPage,
+}))
+const QuizBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/quiz-builder-page')).QuizBuilderPage,
+}))
+const ReviewQueuePage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/review-pages')).ReviewQueuePage,
+}))
+const GradeSubmissionPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/review-pages')).GradeSubmissionPage,
+}))
+const MarkAttemptPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/review-pages')).MarkAttemptPage,
+}))
+const QuestionBankPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).QuestionBankPage,
+}))
+const ChallengeBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).ChallengeBuilderPage,
+}))
+const StudentsPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).StudentsPage,
+}))
+const CourseAnnouncementsPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).CourseAnnouncementsPage,
+}))
 const AdminDashboard = lazy(async () => ({
   default: (await import('@/features/administration/pages/admin-dashboard')).AdminDashboard,
 }))
@@ -207,6 +248,18 @@ function Workspace_({
     >
       <Loading>{children}</Loading>
     </AppLayout>
+  )
+}
+
+/** The teaching shell: the same workspace, with the live review count on the nav. */
+function TeachingWorkspace({ crumbs, children }: { crumbs: Crumb[]; children: ReactNode }) {
+  const dashboard = useInstructorDashboard()
+  const sections = withReviewBadge(instructorNav, dashboard.data?.queueCount)
+
+  return (
+    <Workspace_ sections={sections} workspace="instructor" crumbs={crumbs} showMobileNav={false}>
+      {children}
+    </Workspace_>
   )
 }
 
@@ -626,28 +679,117 @@ export function AppRoutes() {
         element={
           <Member>
             <RequirePermission permission="submission.review">
-              <Workspace_
-                sections={instructorNav}
-                workspace="instructor"
-                crumbs={[{ label: 'Teaching' }]}
-                showMobileNav={false}
-              >
+              <TeachingWorkspace crumbs={[{ label: 'Teaching' }]}>
                 <InstructorDashboard />
-              </Workspace_>
+              </TeachingWorkspace>
             </RequirePermission>
           </Member>
         }
       />
+      {[
+        {
+          path: '/teach/courses',
+          crumb: 'My courses',
+          element: <InstructorCoursesPage />,
+          permission: 'course.edit' as const,
+        },
+        {
+          path: '/teach/courses/:slug',
+          crumb: 'Course builder',
+          element: <CourseBuilderPage />,
+          permission: 'course.edit' as const,
+        },
+        {
+          path: '/teach/courses/:slug/lessons/:itemId',
+          crumb: 'Lesson',
+          element: <LessonEditorPage />,
+          permission: 'lesson.manage' as const,
+        },
+        {
+          path: '/teach/courses/:slug/quizzes/:itemId',
+          crumb: 'Quiz builder',
+          element: <QuizBuilderPage />,
+          permission: 'quiz.manage' as const,
+        },
+        {
+          path: '/teach/courses/:slug/assignments/:itemId',
+          crumb: 'Assignment builder',
+          element: <AssignmentBuilderPage />,
+          permission: 'assignment.manage' as const,
+        },
+        {
+          path: '/teach/courses/:slug/labs/:itemId',
+          crumb: 'Lab builder',
+          element: <LabBuilderPage />,
+          permission: 'lab.manage' as const,
+        },
+        {
+          path: '/teach/review',
+          crumb: 'Review queue',
+          element: <ReviewQueuePage />,
+          permission: 'submission.review' as const,
+        },
+        {
+          path: '/teach/review/submission/:submissionId',
+          crumb: 'Marking',
+          element: <GradeSubmissionPage />,
+          permission: 'submission.grade' as const,
+        },
+        {
+          path: '/teach/review/attempt/:attemptId',
+          crumb: 'Marking',
+          element: <MarkAttemptPage />,
+          permission: 'submission.grade' as const,
+        },
+        {
+          path: '/teach/questions',
+          crumb: 'Question bank',
+          element: <QuestionBankPage />,
+          permission: 'question-bank.manage' as const,
+        },
+        {
+          path: '/teach/challenges',
+          crumb: 'Challenges',
+          element: <ChallengeBuilderPage />,
+          permission: 'challenge.manage' as const,
+        },
+        {
+          path: '/teach/students',
+          crumb: 'Students',
+          element: <StudentsPage />,
+          permission: 'student.monitor' as const,
+        },
+        {
+          path: '/teach/announcements',
+          crumb: 'Announcements',
+          element: <CourseAnnouncementsPage />,
+          permission: 'announcement.course' as const,
+        },
+      ].map((screen) => (
+        <Route
+          key={screen.path}
+          path={screen.path}
+          element={
+            <Member>
+              <RequirePermission permission={screen.permission}>
+                <TeachingWorkspace
+                  crumbs={[{ label: 'Teaching', to: '/teach' }, { label: screen.crumb }]}
+                >
+                  {screen.element}
+                </TeachingWorkspace>
+              </RequirePermission>
+            </Member>
+          }
+        />
+      ))}
+
       <Route
         path="/teach/*"
         element={
           <Member>
             <RequirePermission permission="submission.review">
-              <Workspace_
-                sections={instructorNav}
-                workspace="instructor"
+              <TeachingWorkspace
                 crumbs={[{ label: 'Teaching', to: '/teach' }, { label: 'Not built yet' }]}
-                showMobileNav={false}
               >
                 <NotBuiltYetPage
                   title="This instructor screen is not built yet"
@@ -655,7 +797,7 @@ export function AppRoutes() {
                   backTo="/teach"
                   backLabel="Back to teaching"
                 />
-              </Workspace_>
+              </TeachingWorkspace>
             </RequirePermission>
           </Member>
         }
