@@ -7,6 +7,7 @@
 import * as auth from '@/mocks/handlers/auth'
 import * as catalogue from '@/mocks/handlers/catalogue'
 import * as assessment from '@/mocks/handlers/assessment'
+import * as administration from '@/mocks/handlers/administration'
 import * as instructor from '@/mocks/handlers/instructor'
 import * as learning from '@/mocks/handlers/learning'
 import { simulateLatency, shouldFail } from '@/mocks/latency'
@@ -316,6 +317,86 @@ const routes: Route[] = [
   route('POST', '/teach/courses/:slug/announcements', ({ params, body }) =>
     instructor.publishAnnouncement(params['slug'] ?? '', body as never),
   ),
+
+  // Administration (Phase 6)
+  route('GET', '/admin/dashboard', () => administration.dashboard()),
+  route('GET', '/admin/membership-requests', () => administration.membershipRequests()),
+  route('POST', '/admin/membership-requests/:userId/approve', ({ params }) =>
+    administration.approveMembership(params['userId'] ?? ''),
+  ),
+  route('POST', '/admin/membership-requests/:userId/reject', ({ params, body }) =>
+    administration.rejectMembership(params['userId'] ?? '', (body as { reason: string }).reason),
+  ),
+  route('POST', '/admin/membership-requests/approve-bulk', ({ body }) =>
+    administration.approveBulk((body as { userIds: string[] }).userIds),
+  ),
+
+  route('GET', '/admin/members', ({ query }) =>
+    administration.members({
+      ...(query['q'] ? { q: query['q'] } : {}),
+      ...(query['status'] ? { status: query['status'] as never } : {}),
+      ...(query['role'] ? { role: query['role'] as never } : {}),
+      ...(query['programme'] ? { programme: query['programme'] } : {}),
+      ...(query['year'] ? { year: Number(query['year']) } : {}),
+      ...(query['page'] ? { page: Number(query['page']) } : {}),
+    }),
+  ),
+  route('GET', '/admin/members/:userId', ({ params }) =>
+    administration.memberDetail(params['userId'] ?? ''),
+  ),
+  route('POST', '/admin/members/:userId/suspend', ({ params, body }) =>
+    administration.suspendMember(params['userId'] ?? '', (body as { reason: string }).reason),
+  ),
+  route('POST', '/admin/members/:userId/reactivate', ({ params }) =>
+    administration.reactivateMember(params['userId'] ?? ''),
+  ),
+  route('PUT', '/admin/members/:userId/roles', ({ params, body }) =>
+    administration.setRoles(params['userId'] ?? '', (body as { roles: never[] }).roles),
+  ),
+
+  route('GET', '/admin/courses', () => administration.adminCourses()),
+  route('PUT', '/admin/courses/:slug/instructor', ({ params, body }) =>
+    administration.assignInstructor(
+      params['slug'] ?? '',
+      (body as { instructorId: string }).instructorId,
+    ),
+  ),
+  route('PUT', '/admin/courses/:slug/publication', ({ params, body }) =>
+    administration.setCoursePublication(
+      params['slug'] ?? '',
+      (body as { published: boolean }).published,
+    ),
+  ),
+  route('GET', '/admin/paths', () => administration.adminPaths()),
+  route('PUT', '/admin/paths/:slug/courses', ({ params, body }) =>
+    administration.setPathCourses(
+      params['slug'] ?? '',
+      (body as { courseSlugs: string[] }).courseSlugs,
+    ),
+  ),
+
+  route('GET', '/admin/announcements', () => administration.adminAnnouncements()),
+  route('POST', '/admin/announcements', ({ body }) =>
+    administration.publishGlobalAnnouncement(body as { title: string; body: string }),
+  ),
+  route('DELETE', '/admin/announcements/:id', ({ params }) =>
+    administration.deleteAnnouncement(params['id'] ?? ''),
+  ),
+
+  route('GET', '/admin/reports/:kind', ({ params }) =>
+    administration.report((params['kind'] ?? 'membership') as never),
+  ),
+  route('GET', '/admin/analytics', () => administration.analytics()),
+  route('GET', '/admin/activity', ({ query }) =>
+    administration.activity({
+      ...(query['action'] ? { action: query['action'] as never } : {}),
+      ...(query['actorId'] ? { actorId: query['actorId'] } : {}),
+      ...(query['q'] ? { q: query['q'] } : {}),
+    }),
+  ),
+  route('GET', '/admin/settings', () => administration.settings()),
+  route('PUT', '/admin/settings', ({ body }) => administration.saveSettings(body as never)),
+  route('GET', '/admin/system/admins', () => administration.administrators()),
 
   // Catalogue
   route('GET', '/courses', ({ query }) =>

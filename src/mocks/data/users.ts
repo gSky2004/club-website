@@ -208,6 +208,101 @@ export const seedUsers: User[] = [
 ]
 
 /** Accounts offered by the development-only switcher (FR-108). */
+/**
+ * Applications waiting on an administrator (FR-1102). A queue with one entry teaches an
+ * interface nothing: these cover a long wait, a reapplication, and a plain new request.
+ */
+const DAY = 86_400_000
+
+function daysAgo(days: number, hour = 9, minute = 0): string {
+  const date = new Date(Date.now() - days * DAY)
+  date.setHours(hour, minute, 0, 0)
+  return date.toISOString()
+}
+
+interface ApplicantSpec {
+  id: string
+  fullName: string
+  registrationNumber: string
+  programme: string
+  yearOfStudy: User['yearOfStudy']
+  interests: string[]
+  skillLevel: User['skillLevel']
+  waitedDays: number
+  statusReason?: string
+}
+
+const applicants: ApplicantSpec[] = [
+  {
+    id: 'u-applicant-happiness',
+    fullName: 'Happiness Mollel',
+    registrationNumber: '230412001177',
+    programme: 'Computer Engineering',
+    yearOfStudy: 1,
+    interests: ['Web development'],
+    skillLevel: 'beginner',
+    // Waiting over a week: the dashboard calls this out.
+    waitedDays: 9,
+  },
+  {
+    id: 'u-applicant-yusuph',
+    fullName: 'Yusuph Mbarouk',
+    registrationNumber: '230412003355',
+    programme: 'Information Technology',
+    yearOfStudy: 1,
+    interests: ['Artificial intelligence', 'Data'],
+    skillLevel: 'beginner',
+    waitedDays: 4,
+  },
+  {
+    id: 'u-applicant-doreen',
+    fullName: 'Doreen Massawe',
+    registrationNumber: '220412008899',
+    programme: 'Computer Engineering',
+    yearOfStudy: 2,
+    interests: ['Mobile development'],
+    skillLevel: 'intermediate',
+    waitedDays: 2,
+  },
+  {
+    id: 'u-applicant-rajabu',
+    fullName: 'Rajabu Ngassa',
+    registrationNumber: '220412006644',
+    programme: 'Electronics and Telecommunication',
+    yearOfStudy: 2,
+    interests: ['Web development', 'Cloud and DevOps'],
+    skillLevel: 'beginner',
+    waitedDays: 1,
+    // Applying again after an earlier rejection (BR-004).
+    statusReason: 'Reapplying after correcting the registration number',
+  },
+]
+
+export const seedApplicants: User[] = applicants.map((person) => ({
+  id: person.id,
+  fullName: person.fullName,
+  email: `${person.fullName.toLowerCase().replace(/\s+/g, '.')}@student.dit.ac.tz`,
+  registrationNumber: person.registrationNumber,
+  phone: '0713000000',
+  institution: 'Dar es Salaam Institute of Technology',
+  programme: person.programme,
+  yearOfStudy: person.yearOfStudy,
+  interests: person.interests,
+  skillLevel: person.skillLevel,
+  roles: ['student'],
+  membershipStatus: 'pending',
+  ...(person.statusReason ? { statusReason: person.statusReason } : {}),
+  emailVerified: true,
+  onboarding: {
+    profileComplete: false,
+    interestsComplete: false,
+    levelComplete: false,
+    pathComplete: false,
+    nextStep: 'profile',
+  },
+  joinedAt: daysAgo(person.waitedDays),
+}))
+
 export const demoAccounts = [
   {
     id: 'u-student-active',
