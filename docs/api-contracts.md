@@ -183,20 +183,66 @@ membership status on load.
 
 ### 5.1 Instructor
 
-| Method            | Path                                                                                                           | Returns                                                           |
-| ----------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| GET               | `/teach/dashboard`                                                                                             | review queue counts, recent submissions, course health            |
-| POST              | `/teach/courses`                                                                                               | `201 { course }` — created as draft (BR-070)                      |
-| PATCH             | `/teach/courses/:id`                                                                                           | `200 { course }`                                                  |
-| POST              | `/teach/courses/:id/publish`                                                                                   | `200` or `422 { fieldErrors }` listing every failure (BR-071)     |
-| POST              | `/teach/courses/:id/unpublish`                                                                                 | `200` (BR-025)                                                    |
-| PUT               | `/teach/courses/:id/modules/order`                                                                             | `{ moduleIds: string[] }` → `200` (BR-073)                        |
-| POST/PATCH/DELETE | `/teach/modules`, `/teach/lessons`, `/teach/quizzes`, `/teach/assignments`, `/teach/labs`, `/teach/challenges` | standard CRUD                                                     |
-| GET               | `/teach/questions`                                                                                             | question bank, filters `type`, `topic`, `difficulty`              |
-| GET               | `/teach/review`                                                                                                | `SubmissionQueueItem[]` — filters `courseId`, `type`, `status`    |
-| POST              | `/teach/submissions/:id/grade`                                                                                 | `{ rubricScores[], feedback, outcome }` → `200` (BR-054 – BR-057) |
-| GET               | `/teach/courses/:id/students`                                                                                  | per-student progress                                              |
-| POST              | `/teach/courses/:id/announcements`                                                                             | `201`                                                             |
+Built in Phase 5 and exercised by `src/mocks/handlers/instructor.ts`. Every path below is
+implemented against the mock store, so these are the shapes the Express API has to match.
+
+**Authoring**
+
+| Method | Path                                             | Returns                                                                |
+| ------ | ------------------------------------------------ | ---------------------------------------------------------------------- |
+| GET    | `/teach/dashboard`                               | `InstructorDashboardView` — queue, courses, flagged students           |
+| GET    | `/teach/courses`                                 | `InstructorCourseSummary[]`                                            |
+| POST   | `/teach/courses`                                 | `{ slug }` — always created as a draft (BR-070)                        |
+| GET    | `/teach/courses/:slug`                           | `CourseBuilderView`, including `publishBlockers`                       |
+| PATCH  | `/teach/courses/:slug`                           | `CourseBuilderView`; 422 `{ fieldErrors }` on invalid meta             |
+| PUT    | `/teach/courses/:slug/publication`               | `{ published }` → `{ status, blockers }`; 422 with `details.blockers`  |
+| POST   | `/teach/courses/:slug/modules`                   | `CourseBuilderView`                                                    |
+| PATCH  | `/teach/courses/:slug/modules/:moduleId`         | `CourseBuilderView`                                                    |
+| DELETE | `/teach/courses/:slug/modules/:moduleId`         | `CourseBuilderView`; 422 if a student has completed any item in it     |
+| POST   | `/teach/courses/:slug/modules/:moduleId/move`    | `{ direction }` → `CourseBuilderView`                                  |
+| POST   | `/teach/courses/:slug/modules/:moduleId/items`   | `ItemPayload` → `CourseBuilderView`; creates the empty record too      |
+| PATCH  | `/teach/courses/:slug/items/:itemId`             | partial `ItemPayload` → `CourseBuilderView`                            |
+| DELETE | `/teach/courses/:slug/items/:itemId`             | `CourseBuilderView`; 422 once a student has completed it               |
+| POST   | `/teach/courses/:slug/items/:itemId/move`        | `{ direction }` → `CourseBuilderView`                                  |
+| GET    | `/teach/courses/:slug/lessons/:itemId`           | `LessonEditorView`                                                     |
+| PUT    | `/teach/courses/:slug/lessons/:itemId`           | `{ summary, blocks, resources }` → `LessonEditorView`                  |
+| GET    | `/teach/courses/:slug/quizzes/:itemId`           | `QuizEditorView` — **with** the answer key (author only)               |
+| PUT    | `/teach/courses/:slug/quizzes/:itemId`           | `QuizSettingsPayload` → `QuizEditorView`                               |
+| PUT    | `/teach/courses/:slug/quizzes/:itemId/questions` | `Question` → `QuizEditorView`; 422 per question-type rule              |
+| DELETE | `…/questions/:questionId`                        | `QuizEditorView`                                                       |
+| POST   | `…/questions/:questionId/move`                   | `{ direction }` → `QuizEditorView`                                     |
+| POST   | `…/questions/import`                             | `{ entryId }` → `QuizEditorView`; copies, never references (ADR-024)   |
+| GET    | `/teach/questions`                               | `QuestionBankEntry[]`; filters `q`, `type`, `courseSlug`               |
+| POST   | `/teach/questions`                               | `{ courseSlug, question, tags }` → `QuestionBankEntry`                 |
+| DELETE | `/teach/questions/:entryId`                      | `{ deleted: true }`                                                    |
+| GET    | `/teach/courses/:slug/assignments/:itemId`       | `AssignmentEditorView`                                                 |
+| PUT    | `/teach/courses/:slug/assignments/:itemId`       | assignment body → `AssignmentEditorView`; 422 unless rubric totals 100 |
+| GET    | `/teach/courses/:slug/labs/:itemId`              | `LabEditorView`                                                        |
+| PUT    | `/teach/courses/:slug/labs/:itemId`              | lab body → `LabEditorView`; 422 if a step has no expected result       |
+| GET    | `/teach/challenges`                              | `Challenge[]`                                                          |
+| PUT    | `/teach/challenges`                              | `Challenge` → `{ slug }`; creates when `id` is empty                   |
+
+**Review, grading and monitoring**
+
+| Method | Path                                      | Returns                                                                     |
+| ------ | ----------------------------------------- | --------------------------------------------------------------------------- |
+| GET    | `/teach/review`                           | `{ items, courses }`; filters `kind`, `courseSlug`, `q`; oldest first       |
+| GET    | `/teach/review/submissions/:submissionId` | `SubmissionReviewView`, including every earlier version                     |
+| POST   | `/teach/review/submissions/:submissionId` | `GradePayload` → `SubmissionReviewView`; 422 without feedback (BR-057)      |
+| GET    | `/teach/review/attempts/:attemptId`       | `AttemptReviewView` — the questions a human must mark, with model answers   |
+| POST   | `/teach/review/attempts/:attemptId`       | `AttemptMarkPayload` → `AttemptReviewView`; 422 if a mark exceeds the marks |
+| GET    | `/teach/students`                         | `{ rows, courses }`; optional `courseSlug`                                  |
+| GET    | `/teach/announcements`                    | `{ announcements, courses }`                                                |
+| POST   | `/teach/courses/:slug/announcements`      | `{ title, body }` → `{ id }`; notifies every enrolled student               |
+
+**Status codes used by these endpoints**
+
+- `403 FORBIDDEN` — the course is assigned to another instructor (BR-070), or the caller
+  lacks the permission.
+- `404 NOT_FOUND` — including a draft course requested by anyone but its author or an
+  administrator (FR-1015).
+- `422 VALIDATION_FAILED` — publish blockers (in `details.blockers`), rubric weights,
+  missing feedback, a mark out of range, deleting content with student records against it.
 
 ### 5.2 Administration
 
@@ -245,6 +291,17 @@ Frontend checks are user-experience only (BR-017, NFR-011). The backend **must**
 14. **Rate limiting** on registration, login, password reset and verification resend.
 15. **Audit logging** of every membership, role, publication and grading action.
 16. **Certificate verification** against real issuance records before any authenticity claim (C-7).
+17. **Marking arithmetic** — recompute both the rubric score and the settled quiz percentage
+    server-side with the rules in `src/features/instructor/lib/marking.ts`; a score sent by a
+    client is a suggestion (BR-055, ADR-025).
+18. **One mark per version** — refuse a second grade on a submission already graded or
+    approved; a change of mind is a new version (BR-052, ADR-022).
+19. **Mandatory feedback** — refuse any grading action whose feedback is empty, including a
+    pass (BR-057, ADR-022).
+20. **Draft visibility** — a draft course is readable only by its assigned instructor and
+    administrators, and is absent from every catalogue listing (FR-1015, BR-023).
+21. **Content deletion** — refuse to delete a module or item that any student has a
+    completion or submission against.
 
 ---
 

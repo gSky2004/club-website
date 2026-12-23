@@ -185,6 +185,11 @@ export interface QuizAttempt {
   totalMarks?: number
   pendingReviewCount?: number
   passed?: boolean
+  /** Marks a human gave for written and code answers, by question id (Phase 5). */
+  manualMarks?: Record<string, { awarded: number; comment?: string }>
+  reviewerName?: string
+  reviewedAt?: string
+  reviewFeedback?: string
 }
 
 export interface AttemptSummary {
@@ -219,6 +224,8 @@ export interface QuestionResult {
   correctAnswer: string
   explanation: string
   revisionItemIds: string[]
+  /** A marker's note on a written or code answer (Phase 5). */
+  reviewerComment?: string
 }
 
 export interface AttemptResult {
@@ -238,6 +245,10 @@ export interface AttemptResult {
   /** Lessons to revisit, derived from the questions that were wrong (FR-512). */
   revision: Array<{ itemId: string; title: string }>
   attemptsRemaining: number
+  /** Set once a human has finished marking the written answers (Phase 5). */
+  reviewerName?: string
+  reviewFeedback?: string
+  reviewedAt?: string
 }
 
 // --- Assignments -------------------------------------------------------------

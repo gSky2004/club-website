@@ -6,12 +6,111 @@ instruction from the Technical Lead.
 
 ---
 
+## ADR-026 — The mock backend is loaded on demand, not in the first paint
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+`src/services/api/client.ts` imports `@/mocks/transport` dynamically, and the demonstration
+panel is a lazy route-level import. Nothing in the mock layer — handlers, seeded courses,
+lessons, quizzes, the cohort — reaches the shared chunk.
+
+**Why:** Phase 5 pushed the shared chunk to 204 kB gzipped, and with the stylesheet the
+critical path crossed the 250 kB budget in NFR-005. The mock data was the largest part of it
+and is the part a build against a real API should not ship at all. Splitting it took the
+shared chunk to 158 kB, below where Phase 4 left it.
+
+**Rejected:** Raising the budget. The budget exists for students on metered bundles and
+low-powered devices, which is the audience §8.7 of the brief names.
+
+**Consequence:** The first API call awaits a dynamic import. It resolves from the module
+cache thereafter, and the app already renders loading states for every request. B-903 is
+closed by this rather than by manual chunking.
+
+---
+
+## ADR-025 — A human's marks settle the paper; the provisional score never becomes the grade
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+Marking a written or code answer records the mark per question. When every such question has
+one, the attempt's score is recomputed as machine marks plus human marks over the **whole**
+paper, and that figure decides the pass.
+
+**Why:** The provisional percentage shown in Phase 4 deliberately excluded unmarked
+questions, so it is a different denominator. Promoting it to a final grade would hand a
+student full marks on a paper where half of it was never read. A 10-mark paper with 6
+objective marks earned reads as 100% provisionally and 60% once settled.
+
+**Consequence:** `finalPercentage` in `src/features/instructor/lib/marking.ts` is the single
+definition, unit-tested, and the server must apply the identical arithmetic.
+
+---
+
+## ADR-024 — The question bank stores copies, not references
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+Importing a banked question into a quiz copies it and gives it a new id. Editing either copy
+afterwards leaves the other alone.
+
+**Why:** A quiz that students have already sat must not change under them. With a shared
+reference, correcting a typo in the bank would silently rewrite the paper behind every
+recorded attempt, and the stored answers would no longer mean what they meant when given.
+
+**Rejected:** Versioned references. Correct, and the right answer once content is edited by
+several people at once; far more machinery than this phase needs.
+
+**Consequence:** The bank tracks which quizzes took a copy, so an author can see where a
+question went, but it cannot push an edit to them.
+
+---
+
+## ADR-023 — A draft cannot be published until its curriculum is complete
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+`setPublication` recomputes a checklist — summary, objectives, at least one module, content
+behind every item, at least one mandatory item — and refuses with the full list if anything
+is outstanding. The builder shows the same list continuously, and the publish button is
+disabled while it is non-empty.
+
+**Why:** A half-built course that reaches the catalogue wastes a student's enrolment and is
+hard to withdraw once people have records against it. The check is cheap and the author is
+the only person who can fix it.
+
+**Consequence:** Publishing is a safe, boring action. Unpublishing is allowed and keeps
+enrolments and completions, because deleting a student's record to tidy a catalogue is worse
+than an empty course.
+
+---
+
+## ADR-022 — Grading is a decision plus feedback, and feedback is mandatory
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+Every grading action carries one of three decisions — marked, approved, changes requested —
+and written feedback. The service refuses a mark with empty feedback, whatever the score.
+Rubric marks are entered per criterion out of 100 and weighted into the assignment total.
+
+**Why:** BR-057. A number alone teaches nothing, and the one place a student reliably reads
+is the feedback on their own work. Making it a validation rather than a convention is the
+only version that survives a busy marking session.
+
+**Rejected:** Optional feedback with a nudge. It becomes optional in practice.
+
+**Consequence:** Marking cannot be automated away, and a second mark on the same version is
+refused — a resubmission is a new version, which is what BR-052 already required.
+
+---
+
 ## ADR-021 — Assessment items obey the curriculum lock in the service, not only on the page
 
 **Date:** 2026-12-22 · **Status:** Accepted
 
 `quizMeta`, `startAttempt`, `assignmentView` and `labView` all run the curriculum unlock
-rules before returning anything.
+rules before returning anything. Extended in Phase 5 to the write paths — `submitAssignment`,
+`submitLab`, `setLabChecklistItem` and `revealLabHint` — which had been left out, so a known
+id could be submitted to while the item itself was locked.
 
 **Why:** A failing test found this. The course page renders a locked assignment as locked,
 but typing its URL went straight to the assignment — the lock lived only in the component

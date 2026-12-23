@@ -7,6 +7,7 @@
 import * as auth from '@/mocks/handlers/auth'
 import * as catalogue from '@/mocks/handlers/catalogue'
 import * as assessment from '@/mocks/handlers/assessment'
+import * as instructor from '@/mocks/handlers/instructor'
 import * as learning from '@/mocks/handlers/learning'
 import { simulateLatency, shouldFail } from '@/mocks/latency'
 import { ApiError } from '@/services/api/error'
@@ -168,6 +169,154 @@ const routes: Route[] = [
   ),
   route('POST', '/me/notifications/read-all', () => assessment.markAllNotificationsRead()),
 
+  // Instructor workspace (Phase 5)
+  route('GET', '/teach/dashboard', () => instructor.dashboard()),
+  route('GET', '/teach/courses', () => instructor.myCourses()),
+  route('POST', '/teach/courses', ({ body }) =>
+    instructor.createCourse(body as { title: string; category: string }),
+  ),
+  route('GET', '/teach/courses/:slug', ({ params }) =>
+    instructor.courseBuilder(params['slug'] ?? ''),
+  ),
+  route('PATCH', '/teach/courses/:slug', ({ params, body }) =>
+    instructor.updateCourseMeta(params['slug'] ?? '', body as never),
+  ),
+  route('PUT', '/teach/courses/:slug/publication', ({ params, body }) =>
+    instructor.setPublication(params['slug'] ?? '', (body as { published: boolean }).published),
+  ),
+
+  route('POST', '/teach/courses/:slug/modules', ({ params, body }) =>
+    instructor.createModule(params['slug'] ?? '', body as never),
+  ),
+  route('PATCH', '/teach/courses/:slug/modules/:moduleId', ({ params, body }) =>
+    instructor.updateModule(params['slug'] ?? '', params['moduleId'] ?? '', body as never),
+  ),
+  route('DELETE', '/teach/courses/:slug/modules/:moduleId', ({ params }) =>
+    instructor.deleteModule(params['slug'] ?? '', params['moduleId'] ?? ''),
+  ),
+  route('POST', '/teach/courses/:slug/modules/:moduleId/move', ({ params, body }) =>
+    instructor.moveModule(
+      params['slug'] ?? '',
+      params['moduleId'] ?? '',
+      (body as { direction: 'up' | 'down' }).direction,
+    ),
+  ),
+
+  route('POST', '/teach/courses/:slug/modules/:moduleId/items', ({ params, body }) =>
+    instructor.createItem(params['slug'] ?? '', params['moduleId'] ?? '', body as never),
+  ),
+  route('PATCH', '/teach/courses/:slug/items/:itemId', ({ params, body }) =>
+    instructor.updateItem(params['slug'] ?? '', params['itemId'] ?? '', body as never),
+  ),
+  route('DELETE', '/teach/courses/:slug/items/:itemId', ({ params }) =>
+    instructor.deleteItem(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('POST', '/teach/courses/:slug/items/:itemId/move', ({ params, body }) =>
+    instructor.moveItem(
+      params['slug'] ?? '',
+      params['itemId'] ?? '',
+      (body as { direction: 'up' | 'down' }).direction,
+    ),
+  ),
+
+  route('GET', '/teach/courses/:slug/lessons/:itemId', ({ params }) =>
+    instructor.lessonEditor(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/teach/courses/:slug/lessons/:itemId', ({ params, body }) =>
+    instructor.saveLesson(params['slug'] ?? '', params['itemId'] ?? '', body as never),
+  ),
+
+  route('GET', '/teach/courses/:slug/quizzes/:itemId', ({ params }) =>
+    instructor.quizEditor(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/teach/courses/:slug/quizzes/:itemId', ({ params, body }) =>
+    instructor.saveQuizSettings(params['slug'] ?? '', params['itemId'] ?? '', body as never),
+  ),
+  route('PUT', '/teach/courses/:slug/quizzes/:itemId/questions', ({ params, body }) =>
+    instructor.saveQuestion(params['slug'] ?? '', params['itemId'] ?? '', body as never),
+  ),
+  route('DELETE', '/teach/courses/:slug/quizzes/:itemId/questions/:questionId', ({ params }) =>
+    instructor.deleteQuestion(
+      params['slug'] ?? '',
+      params['itemId'] ?? '',
+      params['questionId'] ?? '',
+    ),
+  ),
+  route(
+    'POST',
+    '/teach/courses/:slug/quizzes/:itemId/questions/:questionId/move',
+    ({ params, body }) =>
+      instructor.moveQuestion(
+        params['slug'] ?? '',
+        params['itemId'] ?? '',
+        params['questionId'] ?? '',
+        (body as { direction: 'up' | 'down' }).direction,
+      ),
+  ),
+  route('POST', '/teach/courses/:slug/quizzes/:itemId/questions/import', ({ params, body }) =>
+    instructor.importFromBank(
+      params['slug'] ?? '',
+      params['itemId'] ?? '',
+      (body as { entryId: string }).entryId,
+    ),
+  ),
+
+  route('GET', '/teach/questions', ({ query }) =>
+    instructor.listQuestionBank({
+      ...(query['q'] ? { q: query['q'] } : {}),
+      ...(query['type'] ? { type: query['type'] as never } : {}),
+      ...(query['courseSlug'] ? { courseSlug: query['courseSlug'] } : {}),
+    }),
+  ),
+  route('POST', '/teach/questions', ({ body }) => instructor.addToQuestionBank(body as never)),
+  route('DELETE', '/teach/questions/:entryId', ({ params }) =>
+    instructor.deleteBankEntry(params['entryId'] ?? ''),
+  ),
+
+  route('GET', '/teach/courses/:slug/assignments/:itemId', ({ params }) =>
+    instructor.assignmentEditor(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/teach/courses/:slug/assignments/:itemId', ({ params, body }) =>
+    instructor.saveAssignment(params['slug'] ?? '', params['itemId'] ?? '', body as never),
+  ),
+  route('GET', '/teach/courses/:slug/labs/:itemId', ({ params }) =>
+    instructor.labEditor(params['slug'] ?? '', params['itemId'] ?? ''),
+  ),
+  route('PUT', '/teach/courses/:slug/labs/:itemId', ({ params, body }) =>
+    instructor.saveLab(params['slug'] ?? '', params['itemId'] ?? '', body as never),
+  ),
+
+  route('GET', '/teach/challenges', () => instructor.authoredChallenges()),
+  route('PUT', '/teach/challenges', ({ body }) => instructor.saveChallenge(body as never)),
+
+  route('GET', '/teach/review', ({ query }) =>
+    instructor.reviewQueue({
+      ...(query['kind'] ? { kind: query['kind'] as never } : {}),
+      ...(query['courseSlug'] ? { courseSlug: query['courseSlug'] } : {}),
+      ...(query['q'] ? { q: query['q'] } : {}),
+    }),
+  ),
+  route('GET', '/teach/review/submissions/:submissionId', ({ params }) =>
+    instructor.submissionReview(params['submissionId'] ?? ''),
+  ),
+  route('POST', '/teach/review/submissions/:submissionId', ({ params, body }) =>
+    instructor.gradeSubmission(params['submissionId'] ?? '', body as never),
+  ),
+  route('GET', '/teach/review/attempts/:attemptId', ({ params }) =>
+    instructor.attemptReview(params['attemptId'] ?? ''),
+  ),
+  route('POST', '/teach/review/attempts/:attemptId', ({ params, body }) =>
+    instructor.markAttempt(params['attemptId'] ?? '', body as never),
+  ),
+
+  route('GET', '/teach/students', ({ query }) =>
+    instructor.students(query['courseSlug'] ? query['courseSlug'] : undefined),
+  ),
+  route('GET', '/teach/announcements', () => instructor.courseAnnouncements()),
+  route('POST', '/teach/courses/:slug/announcements', ({ params, body }) =>
+    instructor.publishAnnouncement(params['slug'] ?? '', body as never),
+  ),
+
   // Catalogue
   route('GET', '/courses', ({ query }) =>
     catalogue.listCourses({
@@ -240,7 +389,14 @@ export async function mockTransport<T>(
       params[key] = decodeURIComponent(match[index + 1] ?? '')
     })
 
-    return candidate.handler({ params, query, body: options.body }) as T
+    /*
+     * A copy, never the store's own object. Over HTTP every response is a copy, and code
+     * that reads one must not be able to observe a later mutation of the record behind it.
+     * Returning the live object made React Query's cache and the store the same object, so
+     * grading a submission changed the data under the cache without changing its identity,
+     * and the screen kept the stale render (Phase 5).
+     */
+    return structuredClone(candidate.handler({ params, query, body: options.body })) as T
   }
 
   throw new ApiError({

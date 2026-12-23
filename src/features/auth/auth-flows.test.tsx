@@ -6,6 +6,9 @@ import { resetDatabase, setCurrentUser } from '@/mocks/db'
 import { setNetworkSettings, resetNetworkSettings } from '@/mocks/latency'
 import { renderApp } from '@/tests/render'
 
+/** Generous: 12 jsdom environments compete for one machine, and these walk lazy routes. */
+const slow = { timeout: 15_000 }
+
 /**
  * Integration tests for the authentication and membership workflows (FR-101 to FR-113).
  * They run against the mock service layer, exactly as the application does.
@@ -26,9 +29,7 @@ describe('route protection (FR-111, FR-112, journey J8)', () => {
   it('sends an unauthenticated visitor from /app to sign in', async () => {
     renderApp(<AppRoutes />, { route: '/app' })
 
-    expect(
-      await screen.findByRole('heading', { name: 'Sign in' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Sign in' }, slow)).toBeInTheDocument()
   })
 
   it('blocks a student from the administration workspace and explains why', async () => {
@@ -36,7 +37,7 @@ describe('route protection (FR-111, FR-112, journey J8)', () => {
     renderApp(<AppRoutes />, { route: '/admin' })
 
     expect(
-      await screen.findByRole('heading', { name: /do not have access/i }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: /do not have access/i }, slow),
     ).toBeInTheDocument()
     // The administrative data must never appear.
     expect(screen.queryByText(/Membership requests/i)).not.toBeInTheDocument()
@@ -46,9 +47,7 @@ describe('route protection (FR-111, FR-112, journey J8)', () => {
     setCurrentUser('u-admin')
     renderApp(<AppRoutes />, { route: '/admin' })
 
-    expect(
-      await screen.findByRole('heading', { name: 'Administration' }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Administration' }, slow)).toBeInTheDocument()
   })
 
   it('blocks a student from the instructor workspace', async () => {
@@ -56,7 +55,7 @@ describe('route protection (FR-111, FR-112, journey J8)', () => {
     renderApp(<AppRoutes />, { route: '/teach' })
 
     expect(
-      await screen.findByRole('heading', { name: /do not have access/i }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: /do not have access/i }, slow),
     ).toBeInTheDocument()
   })
 })
@@ -67,11 +66,7 @@ describe('membership status (FR-106, BR-001)', () => {
     renderApp(<AppRoutes />, { route: '/app' })
 
     expect(
-      await screen.findByRole(
-        'heading',
-        { name: /application is being reviewed/i },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { name: /application is being reviewed/i }, slow),
     ).toBeInTheDocument()
   })
 
@@ -80,7 +75,7 @@ describe('membership status (FR-106, BR-001)', () => {
     renderApp(<AppRoutes />, { route: '/app' })
 
     expect(
-      await screen.findByRole('heading', { name: /was not approved/i }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: /was not approved/i }, slow),
     ).toBeInTheDocument()
     expect(screen.getByText(/could not match this registration number/i)).toBeInTheDocument()
   })
@@ -90,7 +85,7 @@ describe('membership status (FR-106, BR-001)', () => {
     renderApp(<AppRoutes />, { route: '/app' })
 
     expect(
-      await screen.findByRole('heading', { name: /account is suspended/i }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: /account is suspended/i }, slow),
     ).toBeInTheDocument()
     expect(screen.getByText(/Your work is safe/i)).toBeInTheDocument()
   })
@@ -102,7 +97,7 @@ describe('onboarding (FR-107)', () => {
     renderApp(<AppRoutes />, { route: '/app' })
 
     expect(
-      await screen.findByRole('heading', { name: /what do you want to learn/i }, { timeout: 5000 }),
+      await screen.findByRole('heading', { name: /what do you want to learn/i }, slow),
     ).toBeInTheDocument()
   })
 
@@ -110,9 +105,7 @@ describe('onboarding (FR-107)', () => {
     setCurrentUser('u-student-active')
     renderApp(<AppRoutes />, { route: '/app' })
 
-    expect(
-      await screen.findByRole('heading', { name: /Habari/i }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Habari/i }, slow)).toBeInTheDocument()
   })
 })
 
@@ -147,9 +140,7 @@ describe('sign in (FR-103)', () => {
     await user.type(screen.getByLabelText(/^password/i), 'anypassword1')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    expect(
-      await screen.findByRole('heading', { name: /Habari/i }, { timeout: 5000 }),
-    ).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: /Habari/i }, slow)).toBeInTheDocument()
   })
 })
 
@@ -180,11 +171,7 @@ describe('registration (FR-101, FR-102, journey J1)', () => {
     await user.click(screen.getByRole('button', { name: /submit application/i }))
 
     expect(
-      await screen.findByRole(
-        'heading',
-        { name: /application is being reviewed/i },
-        { timeout: 5000 },
-      ),
+      await screen.findByRole('heading', { name: /application is being reviewed/i }, slow),
     ).toBeInTheDocument()
   })
 

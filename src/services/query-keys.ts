@@ -57,6 +57,25 @@ export const queryKeys = {
 
   notifications: ['notifications'] as const,
 
+  instructor: {
+    all: ['instructor'] as const,
+    dashboard: ['instructor', 'dashboard'] as const,
+    courses: ['instructor', 'courses'] as const,
+    builder: (slug: string) => ['instructor', 'builder', slug] as const,
+    lesson: (slug: string, itemId: string) => ['instructor', 'lesson', slug, itemId] as const,
+    quiz: (slug: string, itemId: string) => ['instructor', 'quiz', slug, itemId] as const,
+    assignment: (slug: string, itemId: string) =>
+      ['instructor', 'assignment', slug, itemId] as const,
+    lab: (slug: string, itemId: string) => ['instructor', 'lab', slug, itemId] as const,
+    questionBank: (query: unknown) => ['instructor', 'question-bank', query] as const,
+    challenges: ['instructor', 'challenges'] as const,
+    review: (query: unknown) => ['instructor', 'review', query] as const,
+    submission: (id: string) => ['instructor', 'submission', id] as const,
+    attempt: (id: string) => ['instructor', 'attempt', id] as const,
+    students: (courseSlug: string | undefined) => ['instructor', 'students', courseSlug] as const,
+    announcements: ['instructor', 'announcements'] as const,
+  },
+
   projects: {
     all: ['projects'] as const,
     list: ['projects', 'list'] as const,

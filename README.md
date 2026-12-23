@@ -4,11 +4,12 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 4 — assessments and practice are complete.**
-> Quizzes with all seven question types, timed attempts that survive a refresh, results
-> with explanations and revision links, assignments with rubrics and versioned
-> resubmission, practical labs, coding challenges, progress analytics and notifications.
-> Marking by an instructor is Phase 5.
+> **Status: Phase 5 — the instructor workspace is complete.**
+> Instructors author courses, modules, lessons, quizzes, assignments, labs and challenges,
+> publish them once the curriculum passes its checklist, mark submitted work against a
+> rubric, mark written and code answers beside the model answer, request changes, watch
+> per-student progress and post course announcements. A mark moves the student's dashboard
+> immediately. Administration is Phase 6.
 >
 > **Nothing here authenticates anybody, and nothing here is a real assessment.** The mock
 > service verifies no credential, and grading in the browser is for the demonstration only:
@@ -44,9 +45,18 @@ Try the learning journey: open `/learn/javascript-programming/lesson/i-js-8?demo
 mark it complete, then look at the course page, My Courses and the dashboard — the figure is
 recomputed in all three from the same records.
 
+Try teaching: open `/teach?demo=u-instructor`, take the oldest item in the review queue,
+mark it with the rubric and some feedback, then open the same assignment as the student at
+`/learn/javascript-programming/assignment/i-js-14?demo=u-student-gift` and read it back.
+
+Try publishing: open `/teach/courses?demo=u-instructor`, start a course, give it a summary and
+objectives, add a module, add a lesson, write one block, then publish — the checklist tells you
+what is still missing until it is ready, and the course appears in the student catalogue.
+
 You can also link straight to a workspace: `/app?demo=u-student-active`,
 `/teach?demo=u-instructor`, `/admin?demo=u-admin`. Other accounts cover a pending
-applicant, a rejected application, a suspended member and a member mid-onboarding.
+applicant, a rejected application, a suspended member, a member mid-onboarding and five
+students in a taught cohort.
 
 There are no passwords in this repository. Any demonstration account signs in with any
 password of valid shape — see `src/mocks/data/users.ts`.
