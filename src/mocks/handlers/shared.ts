@@ -10,6 +10,7 @@ import { computeCurriculumState } from '@/features/progress/lib/progress'
 import { currentUser, db, nextId, persist } from '@/mocks/db'
 import { hasPermission, permissionsForRoles, type Permission } from '@/lib/permissions'
 import { ApiError } from '@/services/api/error'
+import type { ActivityAction, ActivityEntry } from '@/types/administration'
 import type { Course } from '@/types/catalogue'
 import type { ItemCompletion } from '@/types/learning'
 import type { AppNotification, NotificationKind } from '@/types/notification'
@@ -109,6 +110,29 @@ export function ensureUnlocked(courseSlug: string, itemId: string): void {
       message: item.lockedReason ?? 'This item is locked until you finish the ones before it.',
     })
   }
+}
+
+/**
+ * Records who did what (FR-1113). Membership, role, publication and grading actions all
+ * write one: an action nobody can be asked about is not an accountable action.
+ */
+export function logActivity(
+  actor: Pick<User, 'id' | 'fullName'>,
+  action: ActivityAction,
+  targetType: ActivityEntry['targetType'],
+  targetId: string,
+  summary: string,
+): void {
+  db().activityLog.push({
+    id: nextId('act'),
+    at: new Date().toISOString(),
+    actorId: actor.id,
+    actorName: actor.fullName,
+    action,
+    targetType,
+    targetId,
+    summary: `${actor.fullName} ${summary}`,
+  })
 }
 
 export function notify(

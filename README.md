@@ -4,12 +4,11 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 5 — the instructor workspace is complete.**
-> Instructors author courses, modules, lessons, quizzes, assignments, labs and challenges,
-> publish them once the curriculum passes its checklist, mark submitted work against a
-> rubric, mark written and code answers beside the model answer, request changes, watch
-> per-student progress and post course announcements. A mark moves the student's dashboard
-> immediately. Administration is Phase 6.
+> **Status: Phase 6 — the frontend MVP is complete.**
+> Students learn, are assessed and tracked; instructors author, publish and mark; and
+> administrators run membership, people, the catalogue, announcements, reporting, the
+> activity log and platform settings. All ten acceptance scenarios in the brief are covered
+> by browser tests. Community, gamification, projects and certificates are Phases 7 and 8.
 >
 > **Nothing here authenticates anybody, and nothing here is a real assessment.** The mock
 > service verifies no credential, and grading in the browser is for the demonstration only:
@@ -52,6 +51,9 @@ mark it with the rubric and some feedback, then open the same assignment as the 
 Try publishing: open `/teach/courses?demo=u-instructor`, start a course, give it a summary and
 objectives, add a module, add a lesson, write one block, then publish — the checklist tells you
 what is still missing until it is ready, and the course appears in the student catalogue.
+
+Try administering: open `/admin?demo=u-admin`, approve somebody from the membership queue,
+then open `/admin/activity` and read the line it wrote about you doing it.
 
 You can also link straight to a workspace: `/app?demo=u-student-active`,
 `/teach?demo=u-instructor`, `/admin?demo=u-admin`. Other accounts cover a pending

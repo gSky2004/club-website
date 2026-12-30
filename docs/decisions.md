@@ -6,6 +6,64 @@ instruction from the Technical Lead.
 
 ---
 
+## ADR-029 — Numbers on an administrator's screen are counted, never stored
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+Pending registrations, unreviewed submissions, inactive members, instructor workload, the
+completion trend and every figure in analytics are computed from records when the request is
+made. The nav badges are the same count, not a constant.
+
+**Why:** Phase 1 put plausible numbers on the prototype dashboards, and Phase 4 shipped a
+review-queue badge of 14 that was simply typed in. A figure that is not counted is worse than
+no figure: it is read as fact and it decays silently. Counting is cheap here and the backend
+can cache it later if it ever is not.
+
+**Consequence:** `src/mocks/preview` is now unreferenced and has been deleted, which closes
+B-217. Every dashboard in the application reads the same store the members act on.
+
+---
+
+## ADR-028 — The activity log is written by the handlers, not reconstructed
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+`logActivity` in `src/mocks/handlers/shared.ts` writes one entry per membership, role,
+assignment, publication, grading and settings action, with the actor, the target and a
+sentence written for a reader.
+
+**Why:** An administrator asks "who suspended this account, and why" months later. Inferring
+that from diffs or timestamps is guesswork, and a summary assembled at display time cannot
+know what the action meant when it happened. Writing it at the point of the decision is the
+only version that stays true.
+
+**Rejected:** Deriving the log from the records themselves. It cannot distinguish an
+administrator's approval from a settings change that made approval automatic.
+
+**Consequence:** Grading in the teaching workspace writes to the same log, so Phase 5's
+actions appear in Phase 6's screens without either knowing about the other.
+
+---
+
+## ADR-027 — Administration refuses, with a reason, rather than hiding the control
+
+**Date:** 2026-12-23 · **Status:** Accepted
+
+The service refuses what the rules forbid — administering your own account, granting the
+administrator role without being a super administrator, demoting or suspending the last
+super administrator, taking the instructor role from someone who still teaches, emptying a
+learning path, publishing an unfinished course — and says which rule applied. The interface
+disables what it can and explains why beside it.
+
+**Why:** BR-002, BR-011 to BR-014. A hidden control teaches nobody the rule, and an
+administrator who does not know the rule assumes a bug. The refusal is also the only part a
+backend can rely on, since the interface is advisory (BR-017).
+
+**Consequence:** Several screens show a disabled control with an explanation rather than
+nothing. That is deliberate: the club's constitution is visible in its interface.
+
+---
+
 ## ADR-026 — The mock backend is loaded on demand, not in the first paint
 
 **Date:** 2026-12-23 · **Status:** Accepted

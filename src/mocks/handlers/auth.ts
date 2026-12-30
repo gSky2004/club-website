@@ -69,6 +69,15 @@ export interface RegistrationPayload {
 }
 
 export function register(payload: RegistrationPayload): Session {
+  // An administrator can close registration without closing the platform (FR-1114).
+  if (!db().settings.registrationOpen) {
+    throw new ApiError({
+      status: 403,
+      code: 'FORBIDDEN',
+      message: 'Registration is closed at the moment. Please check back later.',
+    })
+  }
+
   // BR-007: email and registration number are unique.
   if (findUserByEmail(payload.email)) {
     throw new ApiError({
@@ -105,8 +114,12 @@ export function register(payload: RegistrationPayload): Session {
     interests: payload.interests,
     skillLevel: payload.skillLevel,
     roles: ['student'],
-    // BR-001: registration creates a pending membership, never an active one.
-    membershipStatus: 'pending',
+    /*
+     * BR-001: registration creates a pending membership. An administrator may switch that
+     * off in the platform settings, in which case a new member is active immediately — the
+     * setting would be a lie on the screen otherwise (FR-1114).
+     */
+    membershipStatus: db().settings.requireApproval ? 'pending' : 'active',
     emailVerified: false,
     onboarding: {
       profileComplete: true,

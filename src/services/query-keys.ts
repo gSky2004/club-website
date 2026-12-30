@@ -76,6 +76,22 @@ export const queryKeys = {
     announcements: ['instructor', 'announcements'] as const,
   },
 
+  administration: {
+    all: ['administration'] as const,
+    dashboard: ['administration', 'dashboard'] as const,
+    requests: ['administration', 'requests'] as const,
+    members: (query: unknown) => ['administration', 'members', query] as const,
+    member: (userId: string) => ['administration', 'member', userId] as const,
+    courses: ['administration', 'courses'] as const,
+    paths: ['administration', 'paths'] as const,
+    announcements: ['administration', 'announcements'] as const,
+    report: (kind: string) => ['administration', 'report', kind] as const,
+    analytics: ['administration', 'analytics'] as const,
+    activity: (query: unknown) => ['administration', 'activity', query] as const,
+    settings: ['administration', 'settings'] as const,
+    administrators: ['administration', 'administrators'] as const,
+  },
+
   projects: {
     all: ['projects'] as const,
     list: ['projects', 'list'] as const,

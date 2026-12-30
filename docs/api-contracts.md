@@ -246,24 +246,38 @@ implemented against the mock store, so these are the shapes the Express API has 
 
 ### 5.2 Administration
 
-| Method  | Path                                                                       | Returns                                                                     |
-| ------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| GET     | `/admin/dashboard`                                                         | operational summary (FR-1101)                                               |
-| GET     | `/admin/membership-requests`                                               | `MembershipRequest[]`                                                       |
-| POST    | `/admin/membership-requests/:id/approve`                                   | `200` (BR-002)                                                              |
-| POST    | `/admin/membership-requests/:id/reject`                                    | `{ reason }` → `200`; 422 if reason empty (BR-003)                          |
-| POST    | `/admin/membership-requests/approve-bulk`                                  | `{ ids[] }` → `200 { approved, failed[] }`                                  |
-| GET     | `/admin/members`                                                           | filters `status`, `role`, `programme`, `year`, `q`                          |
-| POST    | `/admin/members/:id/suspend`                                               | `{ reason }` → `200` (BR-005)                                               |
-| POST    | `/admin/members/:id/reactivate`                                            | `200` (BR-006)                                                              |
-| PUT     | `/admin/members/:id/roles`                                                 | `{ roles[] }` → `200`; 403 for `admin` unless super admin (BR-011 – BR-014) |
-| PUT     | `/admin/courses/:id/instructor`                                            | `{ instructorId }` → `200`                                                  |
-| CRUD    | `/admin/paths`, `/admin/announcements`, `/admin/events`, `/admin/projects` | standard                                                                    |
-| GET     | `/admin/reports/:type`                                                     | report payload; `?format=csv` for export                                    |
-| GET     | `/admin/analytics`                                                         | platform analytics                                                          |
-| GET     | `/admin/activity`                                                          | activity log, filters `actorId`, `action`, `from`, `to`                     |
-| GET/PUT | `/admin/settings`                                                          | platform settings including display name and branding tokens                |
-| GET/PUT | `/admin/system/admins`, `/admin/system/permissions`                        | super administrator only                                                    |
+Built in Phase 6 and exercised by `src/mocks/handlers/administration.ts`.
+
+| Method | Path                                         | Returns                                                                      |
+| ------ | -------------------------------------------- | ---------------------------------------------------------------------------- |
+| GET    | `/admin/dashboard`                           | `AdminDashboardView` — counted, not stored (ADR-029)                         |
+| GET    | `/admin/membership-requests`                 | `MembershipRequest[]`, longest wait first                                    |
+| POST   | `/admin/membership-requests/:userId/approve` | `200`; 422 if already active (BR-002)                                        |
+| POST   | `/admin/membership-requests/:userId/reject`  | `{ reason }` → `200`; 422 if the reason is empty (BR-003)                    |
+| POST   | `/admin/membership-requests/approve-bulk`    | `{ userIds }` → `{ approved[], failed[] }` — a refusal per id, not per batch |
+| GET    | `/admin/members`                             | `MemberPage`; filters `q`, `status`, `role`, `programme`, `year`, `page`     |
+| GET    | `/admin/members/:userId`                     | `MemberDetail` with enrolments, submissions, activity and assignable roles   |
+| POST   | `/admin/members/:userId/suspend`             | `{ reason }` → `200`; refuses the last super administrator (BR-014)          |
+| POST   | `/admin/members/:userId/reactivate`          | `200`; restores access and loses nothing (BR-006)                            |
+| PUT    | `/admin/members/:userId/roles`               | `{ roles }` → `200`; 403 per BR-011 to BR-013                                |
+| GET    | `/admin/courses`                             | `{ courses, instructors }`, each course with its publish checklist           |
+| PUT    | `/admin/courses/:slug/instructor`            | `{ instructorId }` → `200`; 422 unless they hold an active instructor role   |
+| PUT    | `/admin/courses/:slug/publication`           | `{ published }` → `200` or 422 with `details.blockers` (BR-073)              |
+| GET    | `/admin/paths`                               | `{ paths, courses }`; each path reports courses that are not published       |
+| PUT    | `/admin/paths/:slug/courses`                 | `{ courseSlugs }` → `200`; 422 if empty or unknown                           |
+| GET    | `/admin/announcements`                       | `AdminAnnouncement[]` — club-wide and course, with reach                     |
+| POST   | `/admin/announcements`                       | `{ title, body }` → `201`; notifies every active member                      |
+| DELETE | `/admin/announcements/:id`                   | `200`; notifications already sent are not recalled                           |
+| GET    | `/admin/reports/:kind`                       | `ReportTable` for `membership`, `completion`, `submissions`, `engagement`    |
+| GET    | `/admin/analytics`                           | `PlatformAnalytics`                                                          |
+| GET    | `/admin/activity`                            | `{ entries, actors }`; filters `action`, `actorId`, `q`                      |
+| GET    | `/admin/settings`                            | `PlatformSettings`                                                           |
+| PUT    | `/admin/settings`                            | `PlatformSettings` → `200`; 422 on name, address or window                   |
+| GET    | `/admin/system/admins`                       | administrators; super administrator only (FR-1116)                           |
+
+CSV export is done in the browser from the report payload, so there is no export endpoint.
+A backend that prefers to stream large exports may add `?format=csv`, which the client would
+then use instead.
 
 ---
 
@@ -302,6 +316,12 @@ Frontend checks are user-experience only (BR-017, NFR-011). The backend **must**
     administrators, and is absent from every catalogue listing (FR-1015, BR-023).
 21. **Content deletion** — refuse to delete a module or item that any student has a
     completion or submission against.
+22. **Self-administration** — refuse any membership or role change a user makes to their own
+    account, whatever their role (BR-013).
+23. **Bulk operations** — report a per-item outcome; never fail a whole batch because one
+    member of it was refused.
+24. **Activity log** — write an entry, with the actor, for every membership, role,
+    assignment, publication, grading and settings change, and never let a client write one.
 
 ---
 
