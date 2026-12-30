@@ -69,7 +69,9 @@ test.describe('journey J3 — assessment', () => {
     await expect(page.getByRole('button', { name: 'Flagged' }).first()).toBeVisible()
   })
 
-  test('the navigator distinguishes answered, unanswered and flagged (FR-505)', async ({ page }) => {
+  test('the navigator distinguishes answered, unanswered and flagged (FR-505)', async ({
+    page,
+  }) => {
     await page.goto(`/learn/javascript-programming/quiz/i-js-12?${STUDENT}`)
     await page.getByRole('button', { name: /start the quiz/i }).click()
     await expect(page.getByText(/question 1 of 7/i)).toBeVisible()
@@ -140,18 +142,14 @@ test.describe('journeys J4 and J5 — assignment and resubmission', () => {
     await page.goto(`/learn/html-css-fundamentals/assignment/i-html-10?${STUDENT}`)
 
     await expect(page.getByRole('heading', { name: /how it is marked/i })).toBeVisible()
-    await page
-      .getByLabel('GitHub repository')
-      .fill('https://github.com/neemakileo/portfolio')
+    await page.getByLabel('GitHub repository').fill('https://github.com/neemakileo/portfolio')
     await page.getByRole('button', { name: /submit work/i }).click()
 
     await expect(page.getByText(/version 1 submitted/i).first()).toBeVisible()
     await expect(page.getByRole('heading', { name: /submission history/i })).toBeVisible()
 
     // A second submission becomes version 2 and leaves version 1 in place (BR-052).
-    await page
-      .getByLabel('GitHub repository')
-      .fill('https://github.com/neemakileo/portfolio-v2')
+    await page.getByLabel('GitHub repository').fill('https://github.com/neemakileo/portfolio-v2')
     await page.getByRole('button', { name: /submit new version/i }).click()
 
     await expect(page.getByText('Version 2').first()).toBeVisible()

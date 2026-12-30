@@ -288,6 +288,12 @@ function AttemptRunner({
 
   const [index, setIndex] = useState(0)
   const [answers, setAnswers] = useState<Record<string, AnswerValue>>(active.attempt.answers)
+  /*
+   * Mirrors the answers so two quick changes to the same question compose. Reading the
+   * rendered value instead lost the first of two taps on a select-all question, which is
+   * the same last-write-wins mistake ADR-020 fixed between autosave and submit.
+   */
+  const answersRef = useRef(answers)
   const [flags, setFlags] = useState<string[]>(active.attempt.flagged)
   const [now, setNow] = useState(() => Date.now())
   const submitted = useRef(false)
@@ -346,9 +352,22 @@ function AttemptRunner({
   const unanswered = questions.filter((question) => !isAnswered(answers[question.id]))
 
   function record_(questionId: string, value: AnswerValue) {
+    answersRef.current = { ...answersRef.current, [questionId]: value }
     setAnswers((previous) => ({ ...previous, [questionId]: value }))
     // FR-507: saved as the learner works, so a refresh loses nothing.
     saveAnswer.mutate({ questionId, value })
+  }
+
+  /** Adds or removes one option of a select-all question (FR-501). */
+  function toggleOption(questionId: string, optionId: string, checked: boolean) {
+    const current = answersRef.current[questionId]
+    const selected = current?.kind === 'options' ? current.optionIds : []
+    record_(questionId, {
+      kind: 'options',
+      optionIds: checked
+        ? [...new Set([...selected, optionId])]
+        : selected.filter((id) => id !== optionId),
+    })
   }
 
   function toggleFlag(questionId: string) {
@@ -514,6 +533,9 @@ function AttemptRunner({
                 <QuestionInput
                   question={current}
                   answer={answers[current.id]}
+                  onToggleOption={(optionId, checked) =>
+                    toggleOption(current.id, optionId, checked)
+                  }
                   onChange={(value) => record_(current.id, value)}
                 />
 
@@ -639,6 +661,13 @@ export function QuizResultPage() {
                 </p>
               </Alert>
             ) : null}
+
+            {/* Phase 5: the marker's words, once they have been through it. */}
+            {data.reviewFeedback ? (
+              <Alert tone="success" title={`Marked by ${data.reviewerName ?? 'your instructor'}`}>
+                <p className="whitespace-pre-wrap">{data.reviewFeedback}</p>
+              </Alert>
+            ) : null}
           </CardContent>
         </Card>
 
@@ -723,6 +752,13 @@ export function QuizResultPage() {
                         </div>
                       ) : null}
                     </dl>
+
+                    {question.reviewerComment ? (
+                      <p className="border-primary text-small text-ink border-l-2 pl-3">
+                        <span className="text-subtle">Marker's note: </span>
+                        {question.reviewerComment}
+                      </p>
+                    ) : null}
 
                     {question.explanation ? (
                       <p className="border-line text-small text-muted border-l-2 pl-3">

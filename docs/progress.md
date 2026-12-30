@@ -1,10 +1,10 @@
 # Project Progress
 
-**Current phase:** Phase 4 — Assessments and practice
-**Phase 4 status:** Complete, awaiting review
-**Approved phases:** Phase 0, Phase 1, Phase 2, Phase 3, Phase 4
-**Next approved task:** none — Phase 5 requires explicit approval
-**Last updated:** 2026-12-22
+**Current phase:** Phase 6 — Administration and MVP completion
+**Phase 6 status:** Complete, awaiting review
+**Approved phases:** Phase 0 to Phase 6
+**Next approved task:** none — Phase 7 requires explicit approval
+**Last updated:** 2026-12-23
 
 ---
 
@@ -16,10 +16,10 @@
 | 1     | Visual design and interactive prototype | Complete — approved          |
 | 2     | Frontend foundation and authentication  | Complete — approved          |
 | 3     | Student learning experience             | Complete — approved          |
-| 4     | Assessments and practice                | Complete — awaiting review   |
-| 5     | Instructor workspace                    | Not started — needs approval |
-| 6     | Administration and MVP completion       | Not started                  |
-| 7     | Community and gamification              | Not started                  |
+| 4     | Assessments and practice                | Complete — approved          |
+| 5     | Instructor workspace                    | Complete — approved          |
+| 6     | Administration and MVP completion       | Complete — awaiting review   |
+| 7     | Community and gamification              | Not started — needs approval |
 | 8     | Projects and career development         | Not started                  |
 | 9     | Quality assurance and delivery          | Not started                  |
 
@@ -35,149 +35,175 @@
   session in the query cache, route guards, authentication, onboarding, public site.
 - **Phase 3** — the progress engine, authored lesson content, enrolment, curriculum, the
   learning workspace, resume, and the student dashboard on real records.
+- **Phase 4** — the grading engine, all seven question types, the quiz runner and results,
+  assignments, labs, challenges, submission history, progress analytics and notifications.
+- **Phase 5** — the instructor workspace: authoring, publishing with validation, the review
+  queue, rubric marking, written-answer marking, student monitoring and announcements.
 
-## 3. Completed in Phase 4
+## 3. Completed in Phase 6
 
-| Area               | Output                                                                                                   |
-| ------------------ | -------------------------------------------------------------------------------------------------------- |
-| Grading engine     | `src/features/assessment/lib/grading.ts` — pure, 31 unit tests                                           |
-| Question types     | All seven: multiple choice, multiple select, true/false, fill in the blank, short answer, code, matching |
-| Quiz runner        | Instructions, attempt limits, countdown, navigator, flagging, autosave, submission confirmation          |
-| Quiz results       | Per-question breakdown, explanations, provisional scoring, revision links, attempt history               |
-| Assignments        | List, detail with rubric, submission by repository, live URL, files or written response                  |
-| Submission history | Versioned, immutable earlier versions, resubmission after changes are requested                          |
-| Practical labs     | Steps with expected results, progressive hints, persistent checklist, gated submission                   |
-| Coding challenges  | List with filters, daily and weekly picks, detail with examples and hints, submission history            |
-| Progress analytics | Per-course and per-component completion, skill areas, assessment performance, calendar, streak           |
-| Notifications      | Store, centre, unread count in the top bar, deadline reminders, graded and submitted events              |
-| Locking            | Assessment items obey the curriculum unlock rules in the service (ADR-021)                               |
+| Area               | Output                                                                                             |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| Admin dashboard    | Pending applications, unreviewed work, inactive members, trend, workload, who needs help, activity |
+| Membership queue   | Approve, reject with a reason the applicant reads, bulk approve with per-person outcomes           |
+| Members            | Search, filter by status, role and programme, pagination, and a member page                        |
+| Member detail      | Profile, enrolments with computed progress, submissions, roles, activity on the account            |
+| Suspend/reactivate | Suspension with a reason; reactivation restores access and loses nothing                           |
+| Roles              | Grant and revoke within the matrix, with every restriction enforced in the service                 |
+| Instructors        | Who teaches what; assignment notifies them and opens the course to them                            |
+| Courses and paths  | Publish or withdraw any course against the same checklist; paths flag unpublished courses          |
+| Announcements      | Club-wide posts that notify every active member, listed with course posts and their reach          |
+| Reports            | Membership, completion, submissions, engagement — with CSV export                                  |
+| Analytics          | Membership, learning and assessment figures, and progress by programme                             |
+| Activity log       | Every administrative and marking action, filterable by action and person                           |
+| Settings           | Platform name, institution, tagline, support address, registration and approval, inactivity window |
+| Super admin        | The administrator list with effective permission counts (FR-1116)                                  |
+
+### Cleanups this phase completed
+
+- `src/mocks/preview` is deleted. Every dashboard now reads the service layer, which is what
+  B-217 asked for since Phase 2.
+- The administration nav badge counts waiting applications, as the review badge now counts
+  waiting work (B-514).
+- Registration honours both platform settings: closing registration refuses new applications,
+  and switching approval off admits members immediately (B-619). A control that did nothing
+  would have been a lie on the screen.
 
 ---
 
 ## 4. Executed checks
 
-Run on 2026-12-22 against the Phase 4 tree. Results as observed.
+Run on 2026-12-23 against the Phase 6 tree. Results as observed.
 
-| Check              | Command               | Result                         |
-| ------------------ | --------------------- | ------------------------------ |
-| Type check         | `npm run typecheck`   | **Pass** — no errors           |
-| Lint               | `npm run lint`        | **Pass** — no diagnostics      |
-| Unit and component | `npm test`            | **Pass** — 12 files, 170 tests |
-| Browser tests      | `npx playwright test` | **Pass** — 114 of 114          |
-| Production build   | `npm run build`       | **Pass**                       |
+| Check              | Command                | Result                                                  |
+| ------------------ | ---------------------- | ------------------------------------------------------- |
+| Type check         | `npm run typecheck`    | **Pass** — no errors                                    |
+| Lint               | `npm run lint`         | **Pass** — 0 diagnostics, 178 files including the specs |
+| Formatting         | `npm run format:check` | **Pass**                                                |
+| Unit and component | `npm test`             | **Pass** — 15 files, 252 tests                          |
+| Browser tests      | `npx playwright test`  | **Pass** — 198 of 198                                   |
+| Production build   | `npm run build`        | **Pass**                                                |
 
 ### What the new tests cover
 
-- **Grading (31 unit tests)** — every question type, all-or-nothing versus partial credit,
-  case sensitivity, matching marked proportionally, subjective questions left unmarked, an
-  expired attempt graded on what it has, the answer key stripped before delivery, and the
-  timer including the untimed case.
-- **Assessment integration (20 tests)** — the instructions screen, attempt history, the
-  attempt limit, answering every type and submitting, a passed quiz counting towards
-  progress, result explanations, rubric visibility, empty and malformed submissions, late
-  submission accepted and refused, lab checklist restoration, hint reveal, challenge
-  submission, and the claim that code is never executed.
-- **Browser (14 new)** — answers and flags surviving a refresh mid-attempt, the navigator's
-  three states, the unanswered warning, an attempt expiring while the tab was closed, a
-  result with revision links, two versions of an assignment with the first intact, the lab
-  checklist persisting across a reload, notification and progress updates after a pass, and
-  challenge filtering and submission.
+- **Administration integration (36 tests)** — an instructor refused administration; the
+  dashboard counting what the service counts; approval through the interface followed by the
+  approved member reaching onboarding; rejection refused without a reason and the reason
+  reaching the applicant; bulk approval reporting one refusal among successes; a rejected
+  applicant readmitted on the same account; self-administration refused; suspension keeping
+  every completion and submission and reactivation clearing the reason; the last super
+  administrator protected from suspension and demotion; an administrator refused the
+  administrator role and a super administrator granted it; the instructor role held back
+  while courses are still assigned; assignment opening a course to its new instructor; the
+  publish checklist applied from administration too; a path warning about unpublished
+  courses; announcements reaching every active member; each report's shape and summary;
+  analytics counted rather than stored; the activity log naming actors, including for
+  marking done in the teaching workspace; settings validation; and both settings driving
+  registration.
+- **Browser (35 new, including 24 preview captures)** — scenario 1 end to end from the
+  registration form to an approved member, rejection carrying its reason, member search and
+  detail, suspension telling the member their work is safe, the role matrix disabled for an
+  administrator and usable by a super administrator, instructor assignment opening the
+  teaching workspace, a draft refused publication, CSV download, the activity log, and the
+  platform name saved.
 
 ### Scenario coverage from §16 of the brief
 
-| Scenario              | Covered by                                                   |
-| --------------------- | ------------------------------------------------------------ |
-| 3 — Assessment        | `e2e/assessment.spec.ts`, journey J3 block                   |
-| 4 — Assignment        | `e2e/assessment.spec.ts`, J4 and J5 block (student half)     |
-| 5 — Resubmission      | Two versions submitted, version 1 still readable             |
-| 7 — Progress tracking | A passed quiz moves the dashboard, course page and analytics |
-| 10 — Failure recovery | Refresh mid-attempt; failing-network error states            |
+All ten scenarios are now covered by automated browser tests:
 
-Scenarios 4 and 5 are complete on the student side. The instructor half — grading and
-requesting changes — is Phase 5.
+| Scenario              | Covered by                                                        |
+| --------------------- | ----------------------------------------------------------------- |
+| 1 — Membership        | `e2e/administration.spec.ts` — register, wait, approve, get in    |
+| 2 — Learning          | `e2e/learning.spec.ts`                                            |
+| 3 — Assessment        | `e2e/assessment.spec.ts`                                          |
+| 4 — Assignment        | `e2e/assessment.spec.ts` + `e2e/instructor.spec.ts`               |
+| 5 — Resubmission      | `e2e/assessment.spec.ts` + `e2e/instructor.spec.ts`               |
+| 6 — Course publishing | `e2e/instructor.spec.ts` + `e2e/administration.spec.ts`           |
+| 7 — Progress tracking | `e2e/learning.spec.ts`, `e2e/instructor.spec.ts`                  |
+| 8 — Authorisation     | `e2e/authentication.spec.ts`, instructor and administration specs |
+| 9 — Mobile learning   | `e2e/learning.spec.ts`, `e2e/responsive.spec.ts`                  |
+| 10 — Failure recovery | `src/features/auth/auth-flows.test.tsx`, assessment spec          |
 
 ### Bundle sizes (gzipped)
 
 | Chunk                       | Size     | Loaded by                      |
 | --------------------------- | -------- | ------------------------------ |
-| `index` (shared)            | 191.5 kB | every route                    |
+| `index` (shared)            | 159.9 kB | every route                    |
+| stylesheet                  | 14.4 kB  | every route                    |
 | `auth.schema` (Zod)         | 38.7 kB  | form routes only               |
-| `quiz-pages`                | 6.0 kB   | the quiz runner                |
+| `latency` + `transport`     | 49.7 kB  | first API call (mock only)     |
 | `CartesianChart` (Recharts) | 105.3 kB | chart panels only, after paint |
 
-Critical path per route is roughly **195 kB** to **231 kB** against the 250 kB budget in
-NFR-005. The shared chunk has grown every phase and now needs splitting before Phase 6 —
-raised to P0 as B-903.
+Critical path **174.3 kB**, and 213 kB on form routes, against the 250 kB budget in NFR-005.
+Phase 6 added thirteen screens for 1.6 kB of shared code, because each one is a lazy route.
 
 ### Not executed, with reasons
 
-| Check                          | Reason                                                   |
-| ------------------------------ | -------------------------------------------------------- |
-| Screen-reader passes           | Needs a human listening.                                 |
-| Firefox and Safari             | Only Chromium is installed in this environment.          |
-| Real-device testing on Android | No device available here.                                |
-| Marking of written answers     | Grading is the instructor workspace, Phase 5.            |
-| Automated code evaluation      | Needs an approved isolated environment (constraint C-6). |
+| Check                          | Reason                                                              |
+| ------------------------------ | ------------------------------------------------------------------- |
+| Screen-reader passes           | Needs a human listening.                                            |
+| Firefox and Safari             | Only Chromium is installed in this environment.                     |
+| Real-device testing on Android | No device available here.                                           |
+| Automated code evaluation      | Needs an approved isolated environment (constraint C-6).            |
+| Load and concurrency           | One browser against an in-memory store proves nothing about either. |
 
 ---
 
 ## 5. Important design decisions
 
-Added in Phase 4 (full reasoning in `docs/decisions.md`):
+Added in Phase 6 (full reasoning in `docs/decisions.md`):
 
-- **ADR-019** The answer key never reaches the browser. `DeliveredQuestion` is a separate
-  type, so leaving a key in is a type error rather than a silent leak.
-- **ADR-020** A submission carries its own answers. Autosave raced submission and lost the
-  last answer about one run in three under load — a quiz that should have scored 100% came
-  out at 62%.
-- **ADR-021** Assessment items obey the curriculum lock in the service, not only on the page.
-  A failing test found that typing a locked assignment's URL opened it.
+- **ADR-027** Administration refuses with a reason rather than hiding the control, so the
+  club's rules are visible in its interface.
+- **ADR-028** The activity log is written by the handlers at the point of decision, not
+  reconstructed from records afterwards.
+- **ADR-029** Every number on an administrator's screen is counted from records. This is what
+  finally removed `src/mocks/preview`.
 
 ---
 
 ## 6. Current blockers
 
-None blocking Phase 4 completion.
+None blocking Phase 6 completion.
 
-| Item                                       | Needed by | Default if unanswered                      |
-| ------------------------------------------ | --------- | ------------------------------------------ |
-| Official club branding (colours, wordmark) | Phase 5   | Current palette and temporary wordmark     |
-| Real course content                        | Phase 5   | Demonstration content, one course authored |
-| ESLint vs oxlint (ADR-007)                 | Any time  | oxlint stays                               |
+| Item                                       | Needed by | Default if unanswered                        |
+| ------------------------------------------ | --------- | -------------------------------------------- |
+| Official club branding (colours, wordmark) | Phase 9   | Current palette and temporary wordmark       |
+| Real course content                        | Phase 9   | Demonstration content, one course authored   |
+| A backend decision for Phase 7 onwards     | Phase 7   | Keep building against the mock service layer |
 
 ---
 
-## 7. Known limitations at the end of Phase 4
+## 7. Known limitations at the end of Phase 6
 
-1. Written and code answers are marked "awaiting review" and stay there: marking is the
-   instructor workspace in Phase 5. The provisional score says so plainly.
-2. Assignments and labs are submitted but never graded, for the same reason. The seeded
-   feedback demonstrates what a graded submission looks like.
-3. File uploads record a name and a size only. Storing a file is a backend obligation.
-4. The quiz timer runs in the browser against a deadline the mock service set. A real
-   backend must own it; a determined learner could currently change the clock.
-5. Challenge experience points are defined but not awarded, because awarding depends on a
-   mentor accepting the submission (Phase 5), and on the gamification module (Phase 7).
-6. Notifications are generated when something happens and when a deadline comes within two
-   days of a page load. There is no scheduler in a frontend-only build.
-7. The instructor and administration dashboards still read `src/mocks/preview` (B-217).
-8. The shared bundle is 191 kB gzipped and needs splitting before Phase 6 (B-903).
+1. The platform name is saved and used by administration and reporting, but the wordmark and
+   page title still read the compiled name (B-618).
+2. Event and project management for administrators is not built; the brief places events in
+   Phase 7 and projects in Phase 8 (B-616).
+3. A member's enrolments can be seen but not revoked from their page (B-615).
+4. Reports render their first 50 rows; the CSV holds all of them (B-617).
+5. Notification preferences per category (FR-1203) are not built. Notifications are generated
+   and read, but nobody can turn a category off.
+6. Email verification, password reset and every other message are interface-only: nothing is
+   sent anywhere, as §4 of the brief requires.
+7. The whole platform still runs on an in-memory mock store. Everything in
+   `docs/api-contracts.md` §6 — now twenty-four obligations — is a promise the backend has to
+   keep, and none of it is enforced today.
+8. Two administrators working at once is untested, and the store has no conflict handling.
 
 ---
 
 ## 8. Relevant implementation files
 
-| Path                                            | Purpose                                    |
-| ----------------------------------------------- | ------------------------------------------ |
-| `src/features/assessment/lib/grading.ts`        | Grading, delivery and timer logic          |
-| `src/types/assessment.ts`                       | Quiz, assignment, lab and challenge models |
-| `src/mocks/data/quizzes.ts`                     | Authored quizzes, all seven question types |
-| `src/mocks/data/practice.ts`                    | Assignments, labs and challenges           |
-| `src/mocks/handlers/assessment.ts`              | Attempts, submissions, labs, notifications |
-| `src/features/assessment/pages/`                | Quiz runner, assignments, labs, challenges |
-| `src/features/progress/pages/progress-page.tsx` | Progress analytics                         |
-| `src/features/notifications/`                   | Notification centre                        |
-| `e2e/assessment.spec.ts`                        | Journeys J3, J4, J5                        |
+| Path                                                   | Purpose                                                                            |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `src/mocks/handlers/administration.ts`                 | Membership, people, catalogue, reports, settings                                   |
+| `src/mocks/handlers/shared.ts`                         | Guards, notifications and the activity log                                         |
+| `src/types/administration.ts`                          | Administration models                                                              |
+| `src/features/administration/pages/people-pages.tsx`   | Membership queue, members, member detail                                           |
+| `src/features/administration/pages/platform-pages.tsx` | Courses, paths, instructors, announcements, reports, analytics, activity, settings |
+| `src/mocks/data/platform.ts`                           | Default settings and the seeded activity log                                       |
+| `e2e/administration.spec.ts`                           | Scenario 1 and the administration screens                                          |
 
 ---
 

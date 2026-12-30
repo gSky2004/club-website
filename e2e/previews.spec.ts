@@ -13,7 +13,7 @@ const screens = [
     path: '/learn/javascript-programming/lesson/i-js-8?demo=u-student-active',
     heading: /^Promises$/,
   },
-  { name: 'instructor-dashboard', path: '/teach?demo=u-instructor', heading: /^Teaching$/ },
+  { name: 'instructor-dashboard', path: '/teach?demo=u-instructor', heading: /^Teaching, / },
   { name: 'admin-dashboard', path: '/admin?demo=u-admin', heading: /^Administration$/ },
 ]
 

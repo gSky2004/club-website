@@ -7,8 +7,14 @@
  */
 
 import { gradeAttempt, deliverQuestion, hasExpired } from '@/features/assessment/lib/grading'
-import { computeCurriculumState } from '@/features/progress/lib/progress'
-import { currentUser, db, nextId, persist } from '@/mocks/db'
+import { db, nextId, persist } from '@/mocks/db'
+import {
+  ensureUnlocked,
+  notFound,
+  notify,
+  recordCompletion,
+  requireMember,
+} from '@/mocks/handlers/shared'
 import { ApiError } from '@/services/api/error'
 import type {
   ActiveAttempt,
@@ -30,118 +36,7 @@ import type {
   QuizMeta,
   SubmissionContent,
 } from '@/types/assessment'
-import type { AppNotification, NotificationKind } from '@/types/notification'
-import type { User } from '@/types/user'
-
-function requireMember(): User {
-  const user = currentUser()
-  if (!user) {
-    throw new ApiError({ status: 401, code: 'UNAUTHENTICATED', message: 'Sign in to continue.' })
-  }
-  if (user.membershipStatus !== 'active') {
-    throw new ApiError({
-      status: 403,
-      code: 'MEMBERSHIP_INACTIVE',
-      message: 'Your membership is not active.',
-    })
-  }
-  return user
-}
-
-/**
- * An assessment item is reachable only when the curriculum says it is open. Without this,
- * a direct URL would walk straight past the unlock rules the course page enforces (BR-026).
- */
-function ensureUnlocked(courseSlug: string, itemId: string): void {
-  const user = requireMember()
-  const enrolled = db().enrolments.some(
-    (enrolment) => enrolment.userId === user.id && enrolment.courseSlug === courseSlug,
-  )
-
-  if (!enrolled) {
-    throw new ApiError({
-      status: 403,
-      code: "FORBIDDEN",
-      message: "Enrol in this course to open this item.",
-    })
-  }
-
-  const modules = computeCurriculumState({
-    modules: db().modules[courseSlug] ?? [],
-    completions: db().completions.filter(
-      (completion) => completion.userId === user.id && completion.courseSlug === courseSlug,
-    ),
-  })
-
-  const item = modules.flatMap((module) => module.items).find((candidate) => candidate.id === itemId)
-
-  if (item?.state === "locked") {
-    throw new ApiError({
-      status: 403,
-      code: "FORBIDDEN",
-      message: item.lockedReason ?? "This item is locked until you finish the ones before it.",
-    })
-  }
-}
-
-function notFound(what: string): never {
-  throw new ApiError({ status: 404, code: 'NOT_FOUND', message: `We could not find that ${what}.` })
-}
-
-function notify(
-  userId: string,
-  kind: NotificationKind,
-  title: string,
-  body: string,
-  link: string,
-): void {
-  const notification: AppNotification = {
-    id: nextId('n'),
-    userId,
-    kind,
-    title,
-    body,
-    link,
-    createdAt: new Date().toISOString(),
-    read: false,
-  }
-  db().notifications.push(notification)
-}
-
-function recordCompletion(
-  userId: string,
-  courseSlug: string,
-  itemId: string,
-  type: 'quiz' | 'lab' | 'assignment',
-  extra: { score?: number; passed?: boolean } = {},
-): void {
-  const existing = db().completions.find(
-    (completion) => completion.userId === userId && completion.itemId === itemId,
-  )
-
-  if (existing) {
-    // Keep the best outcome: a later failed attempt does not undo a pass (BR-045).
-    if (extra.passed && existing.passed === false) {
-      existing.passed = true
-      existing.completedAt = new Date().toISOString()
-    }
-    if (extra.score !== undefined && (existing.score ?? -1) < extra.score) {
-      existing.score = extra.score
-    }
-    return
-  }
-
-  db().completions.push({
-    id: nextId('done'),
-    userId,
-    courseSlug,
-    itemId,
-    type,
-    completedAt: new Date().toISOString(),
-    ...(extra.score === undefined ? {} : { score: extra.score }),
-    ...(extra.passed === undefined ? {} : { passed: extra.passed }),
-  })
-}
+import type { AppNotification } from '@/types/notification'
 
 // --- Quizzes -----------------------------------------------------------------
 
@@ -418,9 +313,36 @@ export function attemptResult(attemptId: string): AttemptResult {
 
   const grade = gradeAttempt(quiz, attempt.answers, attempt.status)
 
+  /*
+   * A human's marks replace the provisional zero on the questions they marked (Phase 5).
+   * Until then the question reads "awaiting review" and the score says it is provisional.
+   */
+  const manualMarks = attempt.manualMarks ?? {}
+  const results = grade.results.map((result) => {
+    const marked = manualMarks[result.questionId]
+    if (!marked) return result
+    return {
+      ...result,
+      awarded: marked.awarded,
+      correct: marked.awarded >= result.marks,
+      ...(marked.comment ? { reviewerComment: marked.comment } : {}),
+    }
+  })
+
+  const manualAwarded = Object.values(manualMarks).reduce((sum, mark) => sum + mark.awarded, 0)
+  const settled = (attempt.pendingReviewCount ?? grade.pendingReviewCount) === 0
+  const score =
+    settled && Object.keys(manualMarks).length > 0
+      ? grade.provisionalScore + manualAwarded
+      : grade.provisionalScore
+  const percentage =
+    settled && Object.keys(manualMarks).length > 0
+      ? Math.round((score / grade.totalMarks) * 1000) / 10
+      : grade.percentage
+
   // FR-512: point at the lessons covering the questions that went wrong.
   const wrongItemIds = new Set(
-    grade.results
+    results
       .filter((result) => result.correct === false)
       .flatMap((result) => result.revisionItemIds),
   )
@@ -443,13 +365,16 @@ export function attemptResult(attemptId: string): AttemptResult {
     itemId: quiz.itemId,
     status: attempt.status,
     submittedAt: attempt.submittedAt ?? attempt.startedAt,
-    provisionalScore: grade.provisionalScore,
+    provisionalScore: Math.round(score * 100) / 100,
     totalMarks: grade.totalMarks,
-    percentage: grade.percentage,
+    percentage,
     passingScore: quiz.passingScore,
-    passed: grade.passed,
-    pendingReviewCount: grade.pendingReviewCount,
-    results: grade.results,
+    passed: attempt.passed ?? grade.passed,
+    pendingReviewCount: attempt.pendingReviewCount ?? grade.pendingReviewCount,
+    results,
+    ...(attempt.reviewerName ? { reviewerName: attempt.reviewerName } : {}),
+    ...(attempt.reviewFeedback ? { reviewFeedback: attempt.reviewFeedback } : {}),
+    ...(attempt.reviewedAt ? { reviewedAt: attempt.reviewedAt } : {}),
     revision: [...wrongItemIds].map((itemId) => ({
       itemId,
       title: lessonTitles.get(itemId) ?? itemId,
@@ -592,6 +517,8 @@ export function submitAssignment(
   const user = requireMember()
   const assignment = db().assignments.find((candidate) => candidate.id === assignmentId)
   if (!assignment) notFound('assignment')
+  // A locked item cannot be submitted to either, not only opened (ADR-021).
+  ensureUnlocked(assignment.courseSlug, assignment.itemId)
 
   const overdue = assignment.dueAt ? new Date(assignment.dueAt).getTime() < Date.now() : false
 
@@ -695,6 +622,10 @@ export function setLabChecklistItem(
   checked: boolean,
 ): LabProgress {
   const user = requireMember()
+  const lab = db().labs.find((candidate) => candidate.id === labId)
+  if (!lab) notFound('lab')
+  ensureUnlocked(lab.courseSlug, lab.itemId)
+
   const progress = labProgressFor(user.id, labId)
 
   const set = new Set(progress.checkedItemIds)
@@ -712,6 +643,7 @@ export function revealLabHint(labId: string, stepId: string): LabProgress {
   const user = requireMember()
   const lab = db().labs.find((candidate) => candidate.id === labId)
   if (!lab) notFound('lab')
+  ensureUnlocked(lab.courseSlug, lab.itemId)
 
   const step = lab.steps.find((candidate) => candidate.id === stepId)
   if (!step) notFound('step')
@@ -734,6 +666,7 @@ export function submitLab(
   const user = requireMember()
   const lab = db().labs.find((candidate) => candidate.id === labId)
   if (!lab) notFound('lab')
+  ensureUnlocked(lab.courseSlug, lab.itemId)
 
   validateContent(lab.acceptedSubmissionTypes, content)
 

@@ -16,11 +16,14 @@ export function QuestionInput({
   question,
   answer,
   onChange,
+  onToggleOption,
   disabled,
 }: {
   question: DeliveredQuestion
   answer: AnswerValue | undefined
   onChange: (value: AnswerValue) => void
+  /** Select-all questions report one option at a time, so quick taps cannot race. */
+  onToggleOption?: (optionId: string, checked: boolean) => void
   disabled?: boolean
 }) {
   const groupName = useId()
@@ -76,14 +79,18 @@ export function QuestionInput({
                 <input
                   type="checkbox"
                   checked={checked}
-                  onChange={(event) =>
+                  onChange={(event) => {
+                    if (onToggleOption) {
+                      onToggleOption(option.id, event.target.checked)
+                      return
+                    }
                     onChange({
                       kind: 'options',
                       optionIds: event.target.checked
                         ? [...selected, option.id]
                         : selected.filter((id) => id !== option.id),
                     })
-                  }
+                  }}
                   className="border-control mt-0.5 size-4 shrink-0 cursor-pointer rounded-sm accent-[var(--color-primary)]"
                 />
                 <span className="text-small text-ink">{option.text}</span>

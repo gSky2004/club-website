@@ -1,6 +1,6 @@
 /** Mock catalogue: learning paths, courses, events, projects and certificate lookup. */
 
-import { db, publishedCourses } from '@/mocks/db'
+import { currentUser, db, publishedCourses } from '@/mocks/db'
 import { ApiError } from '@/services/api/error'
 import type {
   CertificateRecord,
@@ -81,11 +81,22 @@ export function courseCategories(): string[] {
   return [...new Set(publishedCourses().map((course) => course.category))].sort()
 }
 
+/**
+ * The author of a draft, and an administrator, may read it (FR-1015). Everyone else is
+ * told it does not exist — a draft's existence is not public either.
+ */
+function mayPreview(course: { instructorId: string }): boolean {
+  const user = currentUser()
+  if (!user) return false
+  if (user.roles.some((role) => role === 'admin' || role === 'superadmin')) return true
+  return course.instructorId === user.id
+}
+
 export function getCourse(slug: string): CourseDetail {
   const course = db().courses.find((item) => item.slug === slug)
 
   // A draft is reported as missing rather than as forbidden: its existence is not public.
-  if (!course || course.status !== 'published') {
+  if (!course || (course.status !== 'published' && !mayPreview(course))) {
     throw new ApiError({
       status: 404,
       code: 'NOT_FOUND',

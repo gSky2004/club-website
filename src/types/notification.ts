@@ -10,6 +10,8 @@ export type NotificationKind =
   | 'challenge'
   | 'course_complete'
   | 'event'
+  | 'announcement'
+  | 'course_published'
 
 export const notificationKindLabel: Record<NotificationKind, string> = {
   membership: 'Membership',
@@ -21,6 +23,8 @@ export const notificationKindLabel: Record<NotificationKind, string> = {
   challenge: 'Challenge',
   course_complete: 'Course complete',
   event: 'Event',
+  announcement: 'Announcement',
+  course_published: 'New course',
 }
 
 export interface AppNotification {

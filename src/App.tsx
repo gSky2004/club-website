@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter } from 'react-router'
 
 import { QueryProvider } from '@/app/providers/query-provider'
@@ -6,7 +7,15 @@ import { AppRoutes } from '@/app/router'
 import { ToastProvider } from '@/components/ui/toast'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthProvider } from '@/features/auth/auth-provider'
-import { DemoPanel } from '@/features/auth/components/demo-panel'
+import { platform } from '@/config/platform'
+
+/*
+ * Demonstration-only, and it reaches into the mock store, so it is loaded on demand and
+ * never reaches a production build's critical path (B-903).
+ */
+const DemoPanel = lazy(async () => ({
+  default: (await import('@/features/auth/components/demo-panel')).DemoPanel,
+}))
 
 /**
  * Composition root. Order matters: Query sits outside Auth because the auth provider uses
@@ -22,7 +31,11 @@ export default function App() {
             <BrowserRouter>
               <AuthProvider>
                 <AppRoutes />
-                <DemoPanel />
+                {platform.enableDemoSession ? (
+                  <Suspense fallback={null}>
+                    <DemoPanel />
+                  </Suspense>
+                ) : null}
               </AuthProvider>
             </BrowserRouter>
           </TooltipProvider>

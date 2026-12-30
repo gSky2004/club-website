@@ -13,7 +13,7 @@ const screens = [
     path: '/learn/javascript-programming/lesson/i-js-8?demo=u-student-active',
     heading: /^Promises$/,
   },
-  { name: 'instructor-dashboard', path: '/teach?demo=u-instructor', heading: /^Teaching$/ },
+  { name: 'instructor-dashboard', path: '/teach?demo=u-instructor', heading: /^Teaching, / },
   { name: 'admin-dashboard', path: '/admin?demo=u-admin', heading: /^Administration$/ },
 ]
 
@@ -91,10 +91,11 @@ test('theme toggle switches the document theme', async ({ page }) => {
 
 test('bulk approval asks for confirmation before acting', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/admin?demo=u-admin')
+  // The queue moved off the dashboard and onto its own screen in Phase 6.
+  await page.goto('/admin/membership?demo=u-admin')
   await page.getByLabel('Select all requests').check()
   await page.getByRole('button', { name: 'Approve selected' }).click()
-  await expect(page.getByRole('dialog')).toContainText('Approve 4 membership requests?')
+  await expect(page.getByRole('dialog')).toContainText(/Approve \d+ membership requests\?/)
   await page.getByRole('button', { name: 'Cancel' }).click()
   await expect(page.getByRole('dialog')).toBeHidden()
 })

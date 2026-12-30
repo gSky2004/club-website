@@ -4,7 +4,11 @@ import { test, type Page } from '@playwright/test'
 const screens = [
   { name: 'register', path: '/register', wait: /Apply for membership/i },
   { name: 'course-catalogue', path: '/courses', wait: /Course catalogue/i },
-  { name: 'course-detail', path: '/courses/javascript-programming', wait: /JavaScript Programming/i },
+  {
+    name: 'course-detail',
+    path: '/courses/javascript-programming',
+    wait: /JavaScript Programming/i,
+  },
   { name: 'learning-path', path: '/paths/software-development', wait: /Software Development/i },
   { name: 'membership-pending', path: '/app?demo=u-student-pending', wait: /being reviewed/i },
   { name: 'onboarding', path: '/app?demo=u-student-new', wait: /want to learn/i },

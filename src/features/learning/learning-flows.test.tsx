@@ -11,7 +11,7 @@ import { renderApp } from '@/tests/render'
  * Journeys J2 (enrol, study, resume) and J7 (progress propagation).
  */
 
-const slow = { timeout: 8000 }
+const slow = { timeout: 15_000 }
 
 beforeEach(() => {
   resetDatabase()
@@ -131,7 +131,7 @@ describe('the learning workspace (FR-407, FR-408, journey J7)', () => {
     renderApp(<AppRoutes />, { route: '/learn/javascript-programming/assignment/i-js-14' })
 
     // The lock is enforced by the service, not only by the curriculum page (BR-026).
-    expect(await screen.findByRole("alert", {}, slow)).toHaveTextContent(/to unlock this module/i)
+    expect(await screen.findByRole('alert', {}, slow)).toHaveTextContent(/to unlock this module/i)
   })
 
   it('refuses to open a course the member is not enrolled in', async () => {

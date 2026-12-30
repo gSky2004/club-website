@@ -4,11 +4,11 @@ A learning platform for the DIT Software Club at Dar es Salaam Institute of Tech
 structured learning paths, courses, practical labs, assessments, coding challenges, projects
 and club administration in one role-aware application.
 
-> **Status: Phase 4 — assessments and practice are complete.**
-> Quizzes with all seven question types, timed attempts that survive a refresh, results
-> with explanations and revision links, assignments with rubrics and versioned
-> resubmission, practical labs, coding challenges, progress analytics and notifications.
-> Marking by an instructor is Phase 5.
+> **Status: Phase 6 — the frontend MVP is complete.**
+> Students learn, are assessed and tracked; instructors author, publish and mark; and
+> administrators run membership, people, the catalogue, announcements, reporting, the
+> activity log and platform settings. All ten acceptance scenarios in the brief are covered
+> by browser tests. Community, gamification, projects and certificates are Phases 7 and 8.
 >
 > **Nothing here authenticates anybody, and nothing here is a real assessment.** The mock
 > service verifies no credential, and grading in the browser is for the demonstration only:
@@ -44,9 +44,21 @@ Try the learning journey: open `/learn/javascript-programming/lesson/i-js-8?demo
 mark it complete, then look at the course page, My Courses and the dashboard — the figure is
 recomputed in all three from the same records.
 
+Try teaching: open `/teach?demo=u-instructor`, take the oldest item in the review queue,
+mark it with the rubric and some feedback, then open the same assignment as the student at
+`/learn/javascript-programming/assignment/i-js-14?demo=u-student-gift` and read it back.
+
+Try publishing: open `/teach/courses?demo=u-instructor`, start a course, give it a summary and
+objectives, add a module, add a lesson, write one block, then publish — the checklist tells you
+what is still missing until it is ready, and the course appears in the student catalogue.
+
+Try administering: open `/admin?demo=u-admin`, approve somebody from the membership queue,
+then open `/admin/activity` and read the line it wrote about you doing it.
+
 You can also link straight to a workspace: `/app?demo=u-student-active`,
 `/teach?demo=u-instructor`, `/admin?demo=u-admin`. Other accounts cover a pending
-applicant, a rejected application, a suspended member and a member mid-onboarding.
+applicant, a rejected application, a suspended member, a member mid-onboarding and five
+students in a taught cohort.
 
 There are no passwords in this repository. Any demonstration account signs in with any
 password of valid shape — see `src/mocks/data/users.ts`.

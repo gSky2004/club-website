@@ -57,6 +57,41 @@ export const queryKeys = {
 
   notifications: ['notifications'] as const,
 
+  instructor: {
+    all: ['instructor'] as const,
+    dashboard: ['instructor', 'dashboard'] as const,
+    courses: ['instructor', 'courses'] as const,
+    builder: (slug: string) => ['instructor', 'builder', slug] as const,
+    lesson: (slug: string, itemId: string) => ['instructor', 'lesson', slug, itemId] as const,
+    quiz: (slug: string, itemId: string) => ['instructor', 'quiz', slug, itemId] as const,
+    assignment: (slug: string, itemId: string) =>
+      ['instructor', 'assignment', slug, itemId] as const,
+    lab: (slug: string, itemId: string) => ['instructor', 'lab', slug, itemId] as const,
+    questionBank: (query: unknown) => ['instructor', 'question-bank', query] as const,
+    challenges: ['instructor', 'challenges'] as const,
+    review: (query: unknown) => ['instructor', 'review', query] as const,
+    submission: (id: string) => ['instructor', 'submission', id] as const,
+    attempt: (id: string) => ['instructor', 'attempt', id] as const,
+    students: (courseSlug: string | undefined) => ['instructor', 'students', courseSlug] as const,
+    announcements: ['instructor', 'announcements'] as const,
+  },
+
+  administration: {
+    all: ['administration'] as const,
+    dashboard: ['administration', 'dashboard'] as const,
+    requests: ['administration', 'requests'] as const,
+    members: (query: unknown) => ['administration', 'members', query] as const,
+    member: (userId: string) => ['administration', 'member', userId] as const,
+    courses: ['administration', 'courses'] as const,
+    paths: ['administration', 'paths'] as const,
+    announcements: ['administration', 'announcements'] as const,
+    report: (kind: string) => ['administration', 'report', kind] as const,
+    analytics: ['administration', 'analytics'] as const,
+    activity: (query: unknown) => ['administration', 'activity', query] as const,
+    settings: ['administration', 'settings'] as const,
+    administrators: ['administration', 'administrators'] as const,
+  },
+
   projects: {
     all: ['projects'] as const,
     list: ['projects', 'list'] as const,

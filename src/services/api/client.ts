@@ -4,9 +4,11 @@
  *
  * The transport is chosen by configuration: the in-memory mock today, the Express API when
  * it exists. No calling code changes.
+ *
+ * The mock layer is imported on demand (B-903). It carries every seeded course, lesson and
+ * quiz, which has no business in the first paint of a build that talks to a real API.
  */
 
-import { mockTransport } from '@/mocks/transport'
 import { ApiError } from '@/services/api/error'
 import type { HttpMethod, RequestOptions } from '@/services/api/types'
 import { platform } from '@/config/platform'
@@ -68,12 +70,19 @@ async function httpTransport<T>(
   return (payload?.data ?? (payload as T)) as T
 }
 
+/** Resolved once, then reused: the dynamic import is cached by the module system. */
+async function transportFor(): Promise<typeof httpTransport> {
+  if (!platform.useMockApi) return httpTransport
+  const { mockTransport } = await import('@/mocks/transport')
+  return mockTransport
+}
+
 async function request<T>(
   method: HttpMethod,
   path: string,
   options: RequestOptions = {},
 ): Promise<T> {
-  const transport = platform.useMockApi ? mockTransport : httpTransport
+  const transport = await transportFor()
 
   try {
     return await transport<T>(method, path, options)

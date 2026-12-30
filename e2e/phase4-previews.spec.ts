@@ -29,12 +29,7 @@ const screens = [
   { name: 'notifications', path: `/app/notifications?${STUDENT}`, wait: /notifications/i },
 ]
 
-async function capture(
-  page: Page,
-  screen: (typeof screens)[number],
-  label: string,
-  width: number,
-) {
+async function capture(page: Page, screen: (typeof screens)[number], label: string, width: number) {
   await page.setViewportSize({ width, height: 900 })
   await page.goto(screen.path)
   await page.getByRole('heading', { name: screen.wait }).first().waitFor()

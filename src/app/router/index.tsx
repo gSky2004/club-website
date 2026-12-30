@@ -7,10 +7,14 @@ import {
   adminNav,
   instructorNav,
   studentNav,
+  withMembershipBadge,
+  withReviewBadge,
   type NavSection,
   type Workspace,
 } from '@/app/router/navigation'
 import { RouteFallback } from '@/components/feedback/route-fallback'
+import { useAdminDashboard } from '@/features/administration/hooks/use-administration'
+import { useInstructorDashboard } from '@/features/instructor/hooks/use-instructor'
 import type { Crumb } from '@/components/navigation/top-bar'
 import {
   RedirectIfAuthenticated,
@@ -149,8 +153,80 @@ const StudentDashboard = lazy(async () => ({
 const InstructorDashboard = lazy(async () => ({
   default: (await import('@/features/instructor/pages/instructor-dashboard')).InstructorDashboard,
 }))
+const InstructorCoursesPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/courses-pages')).InstructorCoursesPage,
+}))
+const CourseBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/courses-pages')).CourseBuilderPage,
+}))
+const LessonEditorPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/content-editors')).LessonEditorPage,
+}))
+const AssignmentBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/content-editors')).AssignmentBuilderPage,
+}))
+const LabBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/content-editors')).LabBuilderPage,
+}))
+const QuizBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/quiz-builder-page')).QuizBuilderPage,
+}))
+const ReviewQueuePage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/review-pages')).ReviewQueuePage,
+}))
+const GradeSubmissionPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/review-pages')).GradeSubmissionPage,
+}))
+const MarkAttemptPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/review-pages')).MarkAttemptPage,
+}))
+const QuestionBankPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).QuestionBankPage,
+}))
+const ChallengeBuilderPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).ChallengeBuilderPage,
+}))
+const StudentsPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).StudentsPage,
+}))
+const CourseAnnouncementsPage = lazy(async () => ({
+  default: (await import('@/features/instructor/pages/workspace-pages')).CourseAnnouncementsPage,
+}))
 const AdminDashboard = lazy(async () => ({
   default: (await import('@/features/administration/pages/admin-dashboard')).AdminDashboard,
+}))
+const MembershipQueuePage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/people-pages')).MembershipQueuePage,
+}))
+const MembersPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/people-pages')).MembersPage,
+}))
+const MemberDetailPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/people-pages')).MemberDetailPage,
+}))
+const AdminCoursesPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminCoursesPage,
+}))
+const AdminPathsPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminPathsPage,
+}))
+const AdminInstructorsPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminInstructorsPage,
+}))
+const AdminAnnouncementsPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminAnnouncementsPage,
+}))
+const AdminReportsPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminReportsPage,
+}))
+const AdminAnalyticsPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminAnalyticsPage,
+}))
+const AdminActivityPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminActivityPage,
+}))
+const AdminSettingsPage = lazy(async () => ({
+  default: (await import('@/features/administration/pages/platform-pages')).AdminSettingsPage,
 }))
 const LessonWorkspace = lazy(async () => ({
   default: (await import('@/features/lessons/pages/lesson-workspace')).LessonWorkspace,
@@ -207,6 +283,30 @@ function Workspace_({
     >
       <Loading>{children}</Loading>
     </AppLayout>
+  )
+}
+
+/** The teaching shell: the same workspace, with the live review count on the nav. */
+function TeachingWorkspace({ crumbs, children }: { crumbs: Crumb[]; children: ReactNode }) {
+  const dashboard = useInstructorDashboard()
+  const sections = withReviewBadge(instructorNav, dashboard.data?.queueCount)
+
+  return (
+    <Workspace_ sections={sections} workspace="instructor" crumbs={crumbs} showMobileNav={false}>
+      {children}
+    </Workspace_>
+  )
+}
+
+/** The administration shell, with the real number of waiting applications on the nav. */
+function AdminWorkspace({ crumbs, children }: { crumbs: Crumb[]; children: ReactNode }) {
+  const dashboard = useAdminDashboard()
+  const sections = withMembershipBadge(adminNav, dashboard.data?.pendingRequests)
+
+  return (
+    <Workspace_ sections={sections} workspace="admin" crumbs={crumbs} showMobileNav={false}>
+      {children}
+    </Workspace_>
   )
 }
 
@@ -626,28 +726,117 @@ export function AppRoutes() {
         element={
           <Member>
             <RequirePermission permission="submission.review">
-              <Workspace_
-                sections={instructorNav}
-                workspace="instructor"
-                crumbs={[{ label: 'Teaching' }]}
-                showMobileNav={false}
-              >
+              <TeachingWorkspace crumbs={[{ label: 'Teaching' }]}>
                 <InstructorDashboard />
-              </Workspace_>
+              </TeachingWorkspace>
             </RequirePermission>
           </Member>
         }
       />
+      {[
+        {
+          path: '/teach/courses',
+          crumb: 'My courses',
+          element: <InstructorCoursesPage />,
+          permission: 'course.edit' as const,
+        },
+        {
+          path: '/teach/courses/:slug',
+          crumb: 'Course builder',
+          element: <CourseBuilderPage />,
+          permission: 'course.edit' as const,
+        },
+        {
+          path: '/teach/courses/:slug/lessons/:itemId',
+          crumb: 'Lesson',
+          element: <LessonEditorPage />,
+          permission: 'lesson.manage' as const,
+        },
+        {
+          path: '/teach/courses/:slug/quizzes/:itemId',
+          crumb: 'Quiz builder',
+          element: <QuizBuilderPage />,
+          permission: 'quiz.manage' as const,
+        },
+        {
+          path: '/teach/courses/:slug/assignments/:itemId',
+          crumb: 'Assignment builder',
+          element: <AssignmentBuilderPage />,
+          permission: 'assignment.manage' as const,
+        },
+        {
+          path: '/teach/courses/:slug/labs/:itemId',
+          crumb: 'Lab builder',
+          element: <LabBuilderPage />,
+          permission: 'lab.manage' as const,
+        },
+        {
+          path: '/teach/review',
+          crumb: 'Review queue',
+          element: <ReviewQueuePage />,
+          permission: 'submission.review' as const,
+        },
+        {
+          path: '/teach/review/submission/:submissionId',
+          crumb: 'Marking',
+          element: <GradeSubmissionPage />,
+          permission: 'submission.grade' as const,
+        },
+        {
+          path: '/teach/review/attempt/:attemptId',
+          crumb: 'Marking',
+          element: <MarkAttemptPage />,
+          permission: 'submission.grade' as const,
+        },
+        {
+          path: '/teach/questions',
+          crumb: 'Question bank',
+          element: <QuestionBankPage />,
+          permission: 'question-bank.manage' as const,
+        },
+        {
+          path: '/teach/challenges',
+          crumb: 'Challenges',
+          element: <ChallengeBuilderPage />,
+          permission: 'challenge.manage' as const,
+        },
+        {
+          path: '/teach/students',
+          crumb: 'Students',
+          element: <StudentsPage />,
+          permission: 'student.monitor' as const,
+        },
+        {
+          path: '/teach/announcements',
+          crumb: 'Announcements',
+          element: <CourseAnnouncementsPage />,
+          permission: 'announcement.course' as const,
+        },
+      ].map((screen) => (
+        <Route
+          key={screen.path}
+          path={screen.path}
+          element={
+            <Member>
+              <RequirePermission permission={screen.permission}>
+                <TeachingWorkspace
+                  crumbs={[{ label: 'Teaching', to: '/teach' }, { label: screen.crumb }]}
+                >
+                  {screen.element}
+                </TeachingWorkspace>
+              </RequirePermission>
+            </Member>
+          }
+        />
+      ))}
+
       <Route
         path="/teach/*"
         element={
           <Member>
             <RequirePermission permission="submission.review">
-              <Workspace_
-                sections={instructorNav}
-                workspace="instructor"
+              <TeachingWorkspace
                 crumbs={[{ label: 'Teaching', to: '/teach' }, { label: 'Not built yet' }]}
-                showMobileNav={false}
               >
                 <NotBuiltYetPage
                   title="This instructor screen is not built yet"
@@ -655,7 +844,7 @@ export function AppRoutes() {
                   backTo="/teach"
                   backLabel="Back to teaching"
                 />
-              </Workspace_>
+              </TeachingWorkspace>
             </RequirePermission>
           </Member>
         }
@@ -667,36 +856,113 @@ export function AppRoutes() {
         element={
           <Member>
             <RequirePermission permission="membership.approve">
-              <Workspace_
-                sections={adminNav}
-                workspace="admin"
-                crumbs={[{ label: 'Administration' }]}
-                showMobileNav={false}
-              >
+              <AdminWorkspace crumbs={[{ label: 'Administration' }]}>
                 <AdminDashboard />
-              </Workspace_>
+              </AdminWorkspace>
             </RequirePermission>
           </Member>
         }
       />
+      {[
+        {
+          path: '/admin/membership',
+          crumb: 'Membership',
+          element: <MembershipQueuePage />,
+          permission: 'membership.approve' as const,
+        },
+        {
+          path: '/admin/members',
+          crumb: 'Members',
+          element: <MembersPage />,
+          permission: 'member.view.all' as const,
+        },
+        {
+          path: '/admin/members/:userId',
+          crumb: 'Member',
+          element: <MemberDetailPage />,
+          permission: 'member.view.all' as const,
+        },
+        {
+          path: '/admin/instructors',
+          crumb: 'Instructors',
+          element: <AdminInstructorsPage />,
+          permission: 'instructor.assign' as const,
+        },
+        {
+          path: '/admin/courses',
+          crumb: 'Courses',
+          element: <AdminCoursesPage />,
+          permission: 'instructor.assign' as const,
+        },
+        {
+          path: '/admin/paths',
+          crumb: 'Learning paths',
+          element: <AdminPathsPage />,
+          permission: 'path.manage' as const,
+        },
+        {
+          path: '/admin/announcements',
+          crumb: 'Announcements',
+          element: <AdminAnnouncementsPage />,
+          permission: 'announcement.global' as const,
+        },
+        {
+          path: '/admin/reports',
+          crumb: 'Reports',
+          element: <AdminReportsPage />,
+          permission: 'report.view' as const,
+        },
+        {
+          path: '/admin/analytics',
+          crumb: 'Analytics',
+          element: <AdminAnalyticsPage />,
+          permission: 'analytics.platform' as const,
+        },
+        {
+          path: '/admin/activity',
+          crumb: 'Activity log',
+          element: <AdminActivityPage />,
+          permission: 'activity-log.view' as const,
+        },
+        {
+          path: '/admin/settings',
+          crumb: 'Settings',
+          element: <AdminSettingsPage />,
+          permission: 'settings.platform' as const,
+        },
+      ].map((screen) => (
+        <Route
+          key={screen.path}
+          path={screen.path}
+          element={
+            <Member>
+              <RequirePermission permission={screen.permission}>
+                <AdminWorkspace
+                  crumbs={[{ label: 'Administration', to: '/admin' }, { label: screen.crumb }]}
+                >
+                  {screen.element}
+                </AdminWorkspace>
+              </RequirePermission>
+            </Member>
+          }
+        />
+      ))}
+
       <Route
         path="/admin/*"
         element={
           <Member>
             <RequirePermission permission="membership.approve">
-              <Workspace_
-                sections={adminNav}
-                workspace="admin"
+              <AdminWorkspace
                 crumbs={[{ label: 'Administration', to: '/admin' }, { label: 'Not built yet' }]}
-                showMobileNav={false}
               >
                 <NotBuiltYetPage
                   title="This administration screen is not built yet"
-                  phase="Phase 6"
+                  phase="Phase 7 or 8"
                   backTo="/admin"
                   backLabel="Back to administration"
                 />
-              </Workspace_>
+              </AdminWorkspace>
             </RequirePermission>
           </Member>
         }
